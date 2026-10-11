@@ -1,0 +1,65 @@
+from enum import StrEnum
+
+
+class InvestigationStatus(StrEnum):
+    DRAFT = "DRAFT"
+    ACTIVE = "ACTIVE"
+    PAUSED = "PAUSED"
+    COMPLETE = "COMPLETE"
+    ARCHIVED = "ARCHIVED"
+
+
+class HypothesisStatus(StrEnum):
+    UNTESTED = "UNTESTED"
+    UNDER_RESEARCH = "UNDER_RESEARCH"
+    SUPPORTED = "SUPPORTED"
+    WEAKLY_SUPPORTED = "WEAKLY_SUPPORTED"
+    CONTRADICTED = "CONTRADICTED"
+    REJECTED = "REJECTED"
+    INCONCLUSIVE = "INCONCLUSIVE"
+
+
+class ClaimStatus(StrEnum):
+    OBSERVED = "OBSERVED"
+    REPORTED = "REPORTED"
+    ALLEGED = "ALLEGED"
+    OFFICIAL_ALLEGATION = "OFFICIAL_ALLEGATION"
+    COURT_FINDING = "COURT_FINDING"
+    VERIFIED = "VERIFIED"
+    CORROBORATED = "CORROBORATED"
+    CONTRADICTED = "CONTRADICTED"
+    DISPROVED = "DISPROVED"
+    INFERENCE = "INFERENCE"
+    MODEL_OBSERVATION = "MODEL_OBSERVATION"
+    UNKNOWN = "UNKNOWN"
+
+
+class EntitySchema(StrEnum):
+    PERSON = "Person"
+    ORGANIZATION = "Organization"
+    COMPANY = "Company"
+    PROPERTY = "Property"
+    ASSET = "Asset"
+    EVENT = "Event"
+    DOCUMENT = "Document"
+
+
+class SourceType(StrEnum):
+    WEB = "WEB"
+    FILE = "FILE"
+    NEWS = "NEWS"
+    COURT = "COURT"
+    REGISTRY = "REGISTRY"
+    AFFIDAVIT = "AFFIDAVIT"
+    SOCIAL = "SOCIAL"
+    OTHER = "OTHER"
+
+
+class ResearchTaskStatus(StrEnum):
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    WAITING = "WAITING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    BLOCKED = "BLOCKED"
+    CANCELLED = "CANCELLED"
