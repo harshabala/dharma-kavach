@@ -28,7 +28,39 @@ curl localhost:8000/ready
 
 ## Stack
 
-Modular monolith: Next.js, FastAPI, PostgreSQL + pgvector, Redis, local object storage.
+Modular monolith: Next.js (`apps/web`), FastAPI (`apps/api`, Python 3.12+, SQLAlchemy, Alembic), PostgreSQL + pgvector, Redis, local object storage (`data/objects`).
+
+## Development
+
+Common tasks are wrapped in the `Makefile`:
+
+```bash
+make up            # docker compose up --build
+make down
+make logs
+make api-install   # cd apps/api && uv sync --extra dev
+make web-install   # cd apps/web && npm install
+make migrate       # alembic upgrade head
+make test          # API tests (uv run pytest -q)
+make lint          # ruff check + format check
+make fmt           # ruff format + autofix
+make doctor        # curl health, ready and web endpoints
+```
+
+The web app has `npm run dev`, `npm run build` and `npm start` scripts; it has no lint or test scripts yet.
+
+## Configuration
+
+Copy `.env.example` to `.env` (never commit `.env`). Variable names: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `POSTGRES_HOST`, `POSTGRES_PORT`, `DATABASE_URL`, `REDIS_URL`, `API_HOST`, `API_PORT`, `CORS_ORIGINS`, `OBJECT_STORAGE_DIR`, and the optional provider settings `SEARCH_PROVIDER`, `SEARCH_API_KEY`, `LLM_PROVIDER`, `LLM_API_KEY`, `EMBEDDING_PROVIDER`, `EMBEDDING_API_KEY`, `BROWSER_ENABLED`, `OCR_ENABLED`. The app starts without the optional providers.
+
+## Layout
+
+```
+apps/api/    FastAPI service: routers, models, schemas, services (ingest, extract, SSRF guard), Alembic migrations, tests
+apps/web/    Next.js UI (home, investigation detail)
+docs/        Build plan, ADRs, research notes
+tests/fixtures/  Shared fixtures
+```
 
 ## Docs
 
@@ -44,3 +76,7 @@ Modular monolith: Next.js, FastAPI, PostgreSQL + pgvector, Redis, local object s
 ## Principle
 
 If you cannot walk `finding → claim → evidence → document → source`, the system has failed.
+
+## License
+
+No project license is declared. Third-party license notes are in `THIRD_PARTY.md`.
