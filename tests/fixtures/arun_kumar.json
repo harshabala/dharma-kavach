@@ -1,0 +1,17 @@
+{
+  "name": "Arun Kumar golden fixture",
+  "note": "Synthetic. Do not replace with real political-person data in automated tests.",
+  "person": { "canonical_name": "Arun Kumar", "schema": "Person" },
+  "company": { "canonical_name": "AK Holdings", "schema": "Company" },
+  "property": { "canonical_name": "Property X", "schema": "Property" },
+  "transactions": [
+    { "amount": "50000000", "currency": "INR", "label": "5 crore" },
+    { "amount": "20000000", "currency": "INR", "label": "2 crore" },
+    { "amount": "10000000", "currency": "INR", "label": "1 crore" }
+  ],
+  "expected": {
+    "documents": 5,
+    "claims": 10,
+    "contradictions": 2
+  }
+}
