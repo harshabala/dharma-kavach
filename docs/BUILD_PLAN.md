@@ -7,7 +7,7 @@ Date: 2026-09-15
 ## Phase 0 — Inspection (done)
 
 - No existing Dharma Kavach / TRACE application in the workspace
-- Target path: `/Users/harshabalakrishnan/Developer/dharma-kavach`
+- Target path: `<local-path>`
 - Runtimes present: Docker, Python 3.12, Node, uv, git
 - Docker daemon was not running at inspect time; started Docker.app
 - Do not overwrite other projects (KshetraNetra, CheerBud)
