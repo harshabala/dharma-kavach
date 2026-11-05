@@ -11,11 +11,13 @@ import {
   listDocuments,
   listEntities,
   listEvidence,
+  searchInvestigation,
   type Claim,
   type DocumentItem,
   type Entity,
   type EvidenceItem,
   type Investigation,
+  type SearchResultItem,
 } from "@/lib/api";
 
 const ENTITY_SCHEMAS = ["Person", "Organization", "Company", "Property", "Asset"];
@@ -68,6 +70,24 @@ export default function InvestigationPage() {
   const [name, setName] = useState("");
   const [schema, setSchema] = useState("Person");
   const [extracting, setExtracting] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchType, setSearchType] = useState("all");
+  const [searchResults, setSearchResults] = useState<SearchResultItem[] | null>(null);
+  const [searching, setSearching] = useState(false);
+
+  async function onSearch(event: FormEvent) {
+    event.preventDefault();
+    if (!params.id || !searchQuery.trim()) return;
+    setSearching(true);
+    try {
+      const res = await searchInvestigation(params.id, searchQuery.trim(), searchType);
+      setSearchResults(res.results);
+    } catch {
+      setError("Search failed.");
+    } finally {
+      setSearching(false);
+    }
+  }
 
   const load = useCallback(async () => {
     if (!params.id) return;
@@ -158,6 +178,99 @@ export default function InvestigationPage() {
           </div>
         ))}
       </dl>
+
+      {/* Hybrid Search Section */}
+      <section className="mt-8 border border-[#2a2c24] bg-[#141512] p-4">
+        <h2 className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8a8674]">
+          Hybrid Retrieval
+        </h2>
+        <form onSubmit={onSearch} className="mt-3 flex flex-wrap gap-2">
+          <input
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search entities, claims, evidence, or documents..."
+            className="min-w-[240px] flex-1 bg-ink border border-[#2a2c24] px-3 py-2 text-sm text-[#e8e6d9]"
+          />
+          <select
+            value={searchType}
+            onChange={(e) => setSearchType(e.target.value)}
+            className="bg-ink border border-[#2a2c24] px-2 py-2 text-sm text-[#b7b39f]"
+          >
+            <option value="all">All Types</option>
+            <option value="entity">Entities</option>
+            <option value="claim">Claims</option>
+            <option value="document_chunk">Document Chunks</option>
+          </select>
+          <button
+            disabled={searching || !searchQuery.trim()}
+            className="bg-paper text-ink px-4 py-2 text-xs uppercase tracking-[0.14em] disabled:opacity-50 font-medium"
+          >
+            {searching ? "Searching..." : "Search"}
+          </button>
+          {searchResults !== null && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchResults(null);
+                setSearchQuery("");
+              }}
+              className="border border-[#2a2c24] px-3 py-2 text-xs uppercase tracking-[0.14em] text-[#8a8674] hover:text-[#e8e6d9]"
+            >
+              Clear
+            </button>
+          )}
+        </form>
+
+        {searchResults !== null && (
+          <div className="mt-4">
+            <p className="font-mono text-[11px] text-[#8a8674]">
+              {searchResults.length} {searchResults.length === 1 ? "result" : "results"} found
+            </p>
+            <ul className="mt-2 divide-y divide-[#2a2c24] border border-[#2a2c24] text-sm">
+              {searchResults.length === 0 ? (
+                <li className="px-3 py-4 text-[#8a8674]">No matches found for &quot;{searchQuery}&quot;.</li>
+              ) : (
+                searchResults.map((r) => (
+                  <li key={r.id} className="p-3 bg-[#171914] space-y-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <span className="bg-[#2a2c24] px-1.5 py-0.5 font-mono text-[10px] uppercase text-[#a5a089]">
+                          {r.type.replace("_", " ")}
+                        </span>
+                        <span className="font-medium text-[#e8e6d9]">{r.title}</span>
+                      </div>
+                      <span className="font-mono text-[10px] text-[#8a8674]">
+                        Score {(r.score * 100).toFixed(0)}%
+                      </span>
+                    </div>
+
+                    <p className="text-xs text-[#b7b39f] font-mono whitespace-pre-wrap">{r.snippet}</p>
+
+                    {r.connected_entities && r.connected_entities.length > 0 && (
+                      <div className="mt-2 pt-1 border-t border-[#23251e] flex flex-wrap gap-1.5 items-center text-[11px]">
+                        <span className="text-[#8a8674] font-mono">1-Hop:</span>
+                        {r.connected_entities.map((c, i) => (
+                          <span key={i} className="bg-[#1f221a] px-2 py-0.5 text-[#d1ceb8]">
+                            <span className="text-[#8a8674]">{c.relationship} →</span> {c.canonical_name} ({c.schema})
+                          </span>
+                        ))}
+                      </div>
+                    )}
+
+                    {r.evidence && (
+                      <div className="mt-2 pt-1 border-t border-[#23251e] text-[11px] text-[#8a8674]">
+                        <span className="font-mono">Evidence Grounding:</span>{" "}
+                        <span className="italic text-[#c4c0aa]">&quot;{r.evidence.quoted_span}&quot;</span>
+                        {r.evidence.document_title && ` — ${r.evidence.document_title}`}
+                      </div>
+                    )}
+                  </li>
+                ))
+              )}
+            </ul>
+          </div>
+        )}
+      </section>
 
       <section className="mt-10 grid gap-8 md:grid-cols-2">
         <Section title="Entities">

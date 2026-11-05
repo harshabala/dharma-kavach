@@ -25,7 +25,9 @@ class Source(Base):
     author: Mapped[str | None] = mapped_column(String(255), nullable=True)
     published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     retrieved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    source_type: Mapped[str] = mapped_column(String(32), default=SourceType.WEB.value, nullable=False)
+    source_type: Mapped[str] = mapped_column(
+        String(32), default=SourceType.WEB.value, nullable=False
+    )
     primary_source: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     reliability_dimensions: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     content_hash: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)

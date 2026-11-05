@@ -52,3 +52,59 @@ def test_url_ingest_rejects_localhost(client):
         json={"url": "http://127.0.0.1/secret"},
     )
     assert response.status_code == 422
+
+
+def test_same_url_different_bytes_creates_new_source_version(db_session, tmp_path, monkeypatch):
+    from sqlalchemy import select
+
+    from app.config import settings
+    from app.models.investigation import Investigation
+    from app.models.source import Source, SourceVersion
+    from app.services.ingest import ingest_bytes
+
+    monkeypatch.setattr(settings, "object_storage_dir", str(tmp_path))
+    inv = Investigation(name="Version case")
+    db_session.add(inv)
+    db_session.commit()
+
+    url = "https://example.com/report.html"
+    doc1, created1 = ingest_bytes(
+        db_session,
+        inv,
+        filename="report.html",
+        content=b"First version of report",
+        mime_type="text/html",
+        source_url=url,
+        source_type="WEB",
+    )
+    assert created1 is True
+
+    doc2, created2 = ingest_bytes(
+        db_session,
+        inv,
+        filename="report.html",
+        content=b"Second version of report with new content",
+        mime_type="text/html",
+        source_url=url,
+        source_type="WEB",
+    )
+    assert created2 is True
+    assert doc1.id != doc2.id
+    assert doc1.source_id == doc2.source_id
+
+    sources = list(
+        db_session.scalars(select(Source).where(Source.investigation_id == inv.id)).all()
+    )
+    assert len(sources) == 1
+    versions = list(
+        db_session.scalars(
+            select(SourceVersion)
+            .where(SourceVersion.source_id == sources[0].id)
+            .order_by(SourceVersion.version.asc())
+        ).all()
+    )
+    assert len(versions) == 2
+    assert versions[0].version == 1
+    assert versions[1].version == 2
+    assert doc1.source_version_id == versions[0].id
+    assert doc2.source_version_id == versions[1].id

@@ -36,9 +36,7 @@ _PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "reported_value",
-        re.compile(
-            rf"((?:[A-Z][A-Za-z0-9]*\s+)*[A-Z][A-Za-z0-9]*)\s+is worth\s+{_CRORE}"
-        ),
+        re.compile(rf"((?:[A-Z][A-Za-z0-9]*\s+)*[A-Z][A-Za-z0-9]*)\s+is worth\s+{_CRORE}"),
     ),
     ("received", re.compile(rf"(.+?)\s+received\s+{_CRORE}", re.I)),
     (
@@ -131,7 +129,9 @@ def extract_investigation(db: Session, investigation: Investigation) -> dict:
 def _count(db: Session, model, investigation_id: UUID) -> int:
     return int(
         db.scalar(
-            select(func.count()).select_from(model).where(model.investigation_id == investigation_id)
+            select(func.count())
+            .select_from(model)
+            .where(model.investigation_id == investigation_id)
         )
         or 0
     )
@@ -234,9 +234,7 @@ def _apply_match(
         )
 
 
-def _names_and_amount(
-    predicate: str, groups: list[str]
-) -> tuple[str, str | None, str | None]:
+def _names_and_amount(predicate: str, groups: list[str]) -> tuple[str, str | None, str | None]:
     subject_name = groups[0] if groups else ""
     if predicate in {"registered_value", "reported_value", "received"} and len(groups) >= 2:
         return subject_name, None, crore_to_inr(groups[1])

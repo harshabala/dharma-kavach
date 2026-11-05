@@ -86,7 +86,9 @@ def update_investigation(
         raise HTTPException(status_code=404, detail="investigation not found")
     data = payload.model_dump(exclude_unset=True)
     if "status" in data and data["status"] is not None:
-        data["status"] = data["status"].value if hasattr(data["status"], "value") else data["status"]
+        data["status"] = (
+            data["status"].value if hasattr(data["status"], "value") else data["status"]
+        )
     if "name" in data and data["name"] is not None:
         data["name"] = data["name"].strip()
     for key, value in data.items():

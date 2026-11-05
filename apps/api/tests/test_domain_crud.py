@@ -248,3 +248,21 @@ def test_nested_routes_404_missing_investigation(client):
     missing = "00000000-0000-0000-0000-000000000001"
     response = client.get(f"/api/investigations/{missing}/entities")
     assert response.status_code == 404
+
+
+def test_scoped_entity_identifiers(client):
+    case1 = _case(client)
+    case2 = _case(client)
+    ident = {"scheme": "PAN", "value": "ABCDE1234F", "jurisdiction": "IN"}
+    e1 = client.post(
+        f"/api/investigations/{case1['id']}/entities",
+        json={"schema": "Person", "canonical_name": "Person One", "identifiers": [ident]},
+    )
+    assert e1.status_code == 201
+
+    # Second entity in different case with same identifier succeeds
+    e2 = client.post(
+        f"/api/investigations/{case2['id']}/entities",
+        json={"schema": "Person", "canonical_name": "Person Two", "identifiers": [ident]},
+    )
+    assert e2.status_code == 201

@@ -41,7 +41,10 @@ def test_temporal_range_rejects_inverted_dates():
 
 def test_alleged_is_not_collapsed_to_reported():
     assert claim_status_for_text("It was alleged that Arun Kumar owns Property X.") == "ALLEGED"
-    assert claim_status_for_text("Indian Express reported that Property X is worth ₹12 crore.") == "REPORTED"
+    assert (
+        claim_status_for_text("Indian Express reported that Property X is worth ₹12 crore.")
+        == "REPORTED"
+    )
 
 
 def test_amount_requires_currency():

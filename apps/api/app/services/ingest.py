@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import settings
@@ -52,22 +52,47 @@ def ingest_bytes(
     storage_uri = _store_raw(digest, filename, content)
     parsed = urlparse(source_url) if source_url else None
     retrieved_at = datetime.now(timezone.utc)
-    source = Source(
-        investigation_id=investigation.id,
-        url=source_url,
-        canonical_url=source_url,
-        domain=parsed.hostname if parsed else None,
-        source_type=source_type,
-        primary_source=True,
-        content_hash=digest,
-        retrieved_at=retrieved_at,
-        reliability_dimensions={},
-    )
-    db.add(source)
-    db.flush()
+
+    source: Source | None = None
+    if source_url:
+        source = db.scalar(
+            select(Source)
+            .where(
+                Source.investigation_id == investigation.id,
+                or_(Source.url == source_url, Source.canonical_url == source_url),
+            )
+            .order_by(Source.created_at.asc())
+        )
+
+    if source is not None:
+        max_v = (
+            db.scalar(
+                select(func.max(SourceVersion.version)).where(SourceVersion.source_id == source.id)
+            )
+            or 0
+        )
+        version_num = max_v + 1
+        source.content_hash = digest
+        source.retrieved_at = retrieved_at
+    else:
+        version_num = 1
+        source = Source(
+            investigation_id=investigation.id,
+            url=source_url,
+            canonical_url=source_url,
+            domain=parsed.hostname if parsed else None,
+            source_type=source_type,
+            primary_source=True,
+            content_hash=digest,
+            retrieved_at=retrieved_at,
+            reliability_dimensions={},
+        )
+        db.add(source)
+        db.flush()
+
     version = SourceVersion(
         source_id=source.id,
-        version=1,
+        version=version_num,
         content_hash=digest,
         retrieved_at=retrieved_at,
         http_headers={},

@@ -52,6 +52,47 @@ export type ExtractSummary = {
   event_count: number;
 };
 
+export type ConnectedEntity = {
+  relationship: string;
+  entity_id: string;
+  canonical_name: string;
+  schema: string;
+};
+
+export type EvidenceGrounding = {
+  evidence_id?: string;
+  document_id?: string;
+  document_title?: string;
+  quoted_span?: string;
+  page?: number;
+  paragraph?: number;
+};
+
+export type SearchResultItem = {
+  id: string;
+  type: "entity" | "claim" | "document_chunk";
+  title: string;
+  snippet: string;
+  score: number;
+  match_reasons: string[];
+  entity_id?: string;
+  schema?: string;
+  claim_id?: string;
+  predicate?: string;
+  claim_status?: string;
+  document_id?: string;
+  chunk_id?: string;
+  connected_entities: ConnectedEntity[];
+  evidence?: EvidenceGrounding;
+};
+
+export type SearchResponse = {
+  query: string;
+  total: number;
+  results: SearchResultItem[];
+  facet_counts: Record<string, number>;
+};
+
 const browserBase = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
 export function apiBase() {
@@ -132,3 +173,20 @@ export function ingestFile(id: string, file: File) {
     "ingest failed",
   );
 }
+
+export function searchInvestigation(
+  id: string,
+  query: string,
+  type?: string,
+): Promise<SearchResponse> {
+  const params = new URLSearchParams({ q: query });
+  if (type && type !== "all") {
+    params.set("type", type);
+  }
+  return json<SearchResponse>(
+    `/api/investigations/${id}/search?${params.toString()}`,
+    undefined,
+    "search failed",
+  );
+}
+

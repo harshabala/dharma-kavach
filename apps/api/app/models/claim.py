@@ -31,7 +31,9 @@ class Claim(Base):
     claim_status: Mapped[str] = mapped_column(
         String(32), default=ClaimStatus.UNKNOWN.value, nullable=False
     )
-    source_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, ForeignKey("sources.id"), nullable=True)
+    source_id: Mapped[uuid.UUID | None] = mapped_column(
+        Uuid, ForeignKey("sources.id"), nullable=True
+    )
     evidence_id: Mapped[uuid.UUID | None] = mapped_column(
         Uuid, ForeignKey("evidence.id", ondelete="RESTRICT"), nullable=True
     )

@@ -36,6 +36,11 @@ class EntityRead(BaseModel):
     updated_at: datetime
 
 
+class EntityMergeRequest(BaseModel):
+    source_entity_id: UUID
+    target_entity_id: UUID
+
+
 class SourceCreate(BaseModel):
     url: str | None = None
     canonical_url: str | None = None

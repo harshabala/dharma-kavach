@@ -7,7 +7,7 @@ Date: 2026-09-15
 ## Phase 0 — Inspection (done)
 
 - No existing Dharma Kavach / TRACE application in the workspace
-- Target path: `<local-path>`
+- Target path: `/Users/harshabalakrishnan/Developer/dharma-kavach`
 - Runtimes present: Docker, Python 3.12, Node, uv, git
 - Docker daemon was not running at inspect time; started Docker.app
 - Do not overwrite other projects (KshetraNetra, CheerBud)
@@ -34,7 +34,7 @@ Date: 2026-09-15
 | 2 | Domain model CRUD | done (2026-09-15) |
 | 3 | Evidence ingestion (URL/file, hash, raw store, extract) | done for file/HTML/text + SSRF URL gate; PDF via pypdf |
 | 4 | Extraction (entities, claims, evidence spans) | done (rules + golden fixture; LLM JSON later) |
-| 5 | Hybrid search | queued |
+| 5 | Hybrid search | done (2026-09-16) |
 | 6 | Entity resolution | queued |
 | 7 | Graph + UI | queued |
 | 8 | Research engine | queued |

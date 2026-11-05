@@ -1,8 +1,9 @@
+from datetime import datetime
 from urllib.parse import urlparse
 from uuid import UUID
 
 import httpx
-from fastapi import APIRouter, Depends, File, HTTPException, Response, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -25,6 +26,7 @@ from app.schemas.domain import (
     DocumentCreate,
     DocumentRead,
     EntityCreate,
+    EntityMergeRequest,
     EntityRead,
     EventCreate,
     EventRead,
@@ -39,9 +41,20 @@ from app.schemas.domain import (
     SourceRead,
     UrlIngest,
 )
+from app.schemas.search import SearchResponse
+from app.services.contradiction import detect_contradictions
+from app.services.financial import calculate_financial_reconciliation, get_money_flows
+from app.services.graph import (
+    find_shortest_path,
+    get_investigation_graph,
+    get_investigation_timeline,
+)
 from app.services.graph_extract import extract_investigation
 from app.services.ingest import ingest_bytes
-from app.services.ssrf import url_is_public_http
+from app.services.report import generate_investigation_report, validate_report_grounding
+from app.services.resolution import find_resolution_candidates, merge_entities
+from app.services.search import search_investigation
+from app.services.ssrf import create_pinned_client, url_is_public_http
 
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024
 
@@ -107,7 +120,8 @@ def _read_capped(stream, limit: int) -> bytes:
 
 
 def _fetch_public_url(url: str) -> tuple[bytes, str | None]:
-    with httpx.Client(timeout=20.0, follow_redirects=False) as client:
+    client = create_pinned_client(timeout=20.0)
+    with client:
         with client.stream("GET", url) as response:
             if response.status_code in {301, 302, 303, 307, 308}:
                 raise _unprocessable("redirects are not followed")
@@ -435,7 +449,7 @@ def ingest_url(
         raise _unprocessable("url is not a public http(s) source")
     try:
         content, mime_type = _fetch_public_url(payload.url)
-    except httpx.HTTPError as exc:
+    except (httpx.HTTPError, ValueError) as exc:
         raise _unprocessable(f"fetch failed: {exc}") from exc
     document, created = ingest_bytes(
         db,
@@ -456,6 +470,160 @@ def extract_graph(
     db: Session = Depends(get_db),
 ):
     return extract_investigation(db, investigation)
+
+
+@router.get("/search", response_model=SearchResponse)
+def search_workspace(
+    q: str = Query(..., min_length=1),
+    type: str | None = None,
+    schema: str | None = None,
+    status: str | None = None,
+    limit: int = Query(20, ge=1, le=100),
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return search_investigation(
+        db,
+        investigation.id,
+        q,
+        result_type=type,
+        schema_filter=schema,
+        status_filter=status,
+        limit=limit,
+    )
+
+
+@router.get("/resolution/candidates")
+def get_resolution_candidates(
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return find_resolution_candidates(db, investigation_id=investigation.id)
+
+
+@router.post("/resolution/merge", response_model=EntityRead)
+def post_merge_entities(
+    payload: EntityMergeRequest,
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    try:
+        merged = merge_entities(
+            db,
+            investigation_id=investigation.id,
+            source_entity_id=payload.source_entity_id,
+            target_entity_id=payload.target_entity_id,
+        )
+        db.commit()
+        return merged
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/graph")
+def get_graph(
+    root_entity_id: UUID | None = None,
+    max_hops: int | None = Query(None, ge=1, le=5),
+    min_confidence: float | None = Query(None, ge=0.0, le=1.0),
+    evidence_only: bool = False,
+    predicate: str | None = None,
+    as_of_date: datetime | None = None,
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return get_investigation_graph(
+        db,
+        investigation_id=investigation.id,
+        root_entity_id=root_entity_id,
+        max_hops=max_hops,
+        min_confidence=min_confidence,
+        evidence_only=evidence_only,
+        predicate=predicate,
+        as_of_date=as_of_date,
+    )
+
+
+@router.get("/graph/path")
+def get_graph_path(
+    source_id: UUID = Query(...),
+    target_id: UUID = Query(...),
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    path = find_shortest_path(
+        db,
+        investigation_id=investigation.id,
+        source_id=source_id,
+        target_id=target_id,
+    )
+    if not path:
+        raise HTTPException(status_code=404, detail="No path found between entities")
+    return path
+
+
+@router.get("/timeline")
+def get_timeline(
+    entity_id: UUID | None = None,
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return get_investigation_timeline(
+        db,
+        investigation_id=investigation.id,
+        entity_id=entity_id,
+    )
+
+
+@router.get("/contradictions")
+def get_contradictions(
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return detect_contradictions(db, investigation_id=investigation.id)
+
+
+@router.get("/financial/reconciliation")
+def get_financial_reconciliation(
+    entity_id: UUID = Query(...),
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    try:
+        return calculate_financial_reconciliation(
+            db, investigation_id=investigation.id, entity_id=entity_id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+
+
+@router.get("/financial/flows")
+def get_financial_flows(
+    threshold: int | None = Query(None, ge=0),
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return get_money_flows(db, investigation_id=investigation.id, threshold=threshold)
+
+
+@router.get("/report")
+def get_report(
+    strict: bool = False,
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    try:
+        return generate_investigation_report(db, investigation_id=investigation.id, strict=strict)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/report/validate")
+def post_validate_report(
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return validate_report_grounding(db, investigation_id=investigation.id)
 
 
 lookup = APIRouter(prefix="/api", tags=["lookup"])
@@ -498,8 +666,3 @@ def list_chunks(document_id: UUID, db: Session = Depends(get_db)):
 @lookup.get("/evidence/{evidence_id}", response_model=EvidenceRead)
 def get_evidence(evidence_id: UUID, db: Session = Depends(get_db)):
     return _get_or_404(db, Evidence, evidence_id, "evidence")
-
-
-@lookup.get("/claims", response_model=list[ClaimRead])
-def list_all_claims(db: Session = Depends(get_db)):
-    return list(db.scalars(select(Claim)).all())
