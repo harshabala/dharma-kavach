@@ -10,18 +10,24 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-ink text-paper antialiased">
-        <header className="border-b border-[#262922] bg-[#12130f]/80 px-6 py-3.5 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-6xl items-baseline justify-between">
+      <body className="min-h-screen bg-canvas text-ink antialiased">
+        <header className="border-b border-hairline bg-canvas px-6 h-16 flex items-center">
+          <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
             <Link
               href="/"
-              className="text-xs font-semibold uppercase tracking-[0.22em] text-[#e8e6dc] transition-opacity hover:opacity-80"
+              className="flex items-center gap-2.5 text-sm font-medium tracking-tight text-ink transition-opacity hover:opacity-80"
             >
-              Dharma Kavach
+              <span className="h-2.5 w-2.5 rounded-full bg-primary" />
+              <span className="font-semibold tracking-[-0.02em]">Dharma Kavach</span>
+              <span className="rounded-md bg-surface-strong px-2 py-0.5 font-mono text-[11px] text-muted">
+                v1.0
+              </span>
             </Link>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-[#8a8674]">
-              evidence → claim → finding
-            </span>
+            <div className="flex items-center gap-4">
+              <span className="font-mono text-xs text-muted">
+                evidence → claim → finding
+              </span>
+            </div>
           </div>
         </header>
         {children}

@@ -277,38 +277,56 @@ export default function InvestigationPage() {
 
   if (!item && !error) {
     return (
-      <div className="flex min-h-screen items-center justify-center p-6 text-sm text-[#8a8674]">
+      <div className="flex min-h-screen items-center justify-center p-6 text-sm text-muted">
         Loading investigation workspace…
       </div>
     );
   }
 
+  // Map event types to signature Cursor timeline pastel pills
+  const getTimelinePillClass = (eventType: string) => {
+    const t = eventType.toUpperCase();
+    if (t.includes("INCORPORATION") || t.includes("CREATION")) {
+      return "bg-[#dfa88f] text-ink"; // peach (thinking)
+    }
+    if (t.includes("TRANSACTION") || t.includes("PURCHASE") || t.includes("SALE")) {
+      return "bg-[#9fc9a2] text-ink"; // mint (grep)
+    }
+    if (t.includes("FILING") || t.includes("DECLARATION") || t.includes("REPORT")) {
+      return "bg-[#9fbbe0] text-ink"; // pastel blue (read)
+    }
+    if (t.includes("DIRECTOR") || t.includes("APPOINTMENT") || t.includes("SHARE")) {
+      return "bg-[#c0a8dd] text-ink"; // lavender (edit)
+    }
+    return "bg-[#c08532] text-white"; // warm gold (done)
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       {/* Header */}
-      <header className="border-b border-[#262922] pb-6">
+      <header className="mb-8 border-b border-hairline pb-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-3">
-              <Link href="/" className="text-xs text-[#8a8674] hover:text-[#ece7d5]">
+            <div className="flex items-center gap-2.5">
+              <Link href="/" className="text-xs text-muted hover:text-ink transition-colors">
                 ← Investigations
               </Link>
-              <span className="text-xs text-[#4a4c40]">/</span>
-              <span className="font-mono text-xs uppercase tracking-wider text-[#b4532a]">
+              <span className="text-xs text-hairline-strong">/</span>
+              <span className="rounded-pill border border-hairline bg-surface-strong px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink">
                 {item?.status}
               </span>
             </div>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-[#ece7d5]">
+            <h1 className="mt-2.5 text-2xl font-normal tracking-[-0.03em] text-ink">
               {item?.name}
             </h1>
-            <p className="mt-1 text-sm text-[#8a8674] max-w-2xl">{item?.description}</p>
+            <p className="mt-1 max-w-2xl text-sm leading-relaxed text-body">{item?.description}</p>
           </div>
 
           <div className="flex items-center gap-3">
             <button
               onClick={onExtract}
               disabled={extracting}
-              className="rounded bg-[#b4532a] px-4 py-2 text-xs font-medium text-[#ece7d5] hover:bg-[#c85f32] disabled:opacity-50 transition"
+              className="rounded-md bg-primary hover:bg-primary-active px-4 py-2 text-xs font-medium uppercase tracking-[0.04em] text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
             >
               {extracting ? "Extracting…" : "Extract Assertions"}
             </button>
@@ -318,11 +336,11 @@ export default function InvestigationPage() {
         {/* Target Entities Badges */}
         {item?.target_entities && item.target_entities.length > 0 && (
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-xs text-[#8a8674]">Target Subjects:</span>
+            <span className="text-xs text-muted">Target Subjects:</span>
             {item.target_entities.map((target, idx) => (
               <span
                 key={idx}
-                className="rounded border border-[#3a3d32] bg-[#1a1c17] px-2 py-0.5 font-mono text-xs text-[#ece7d5]"
+                className="rounded-pill border border-hairline bg-surface-strong px-2.5 py-0.5 font-mono text-xs text-ink"
               >
                 {target}
               </span>
@@ -332,19 +350,21 @@ export default function InvestigationPage() {
 
         {/* Global Notifications */}
         {error && (
-          <div className="mt-4 rounded border border-[#cf4d44] bg-[#221312] p-3 text-xs text-[#cf4d44] flex justify-between">
+          <div className="mt-4 flex items-center justify-between rounded-md border border-semantic-error/30 bg-semantic-error/10 p-3.5 text-xs text-semantic-error">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="underline">Dismiss</button>
+            <button onClick={() => setError(null)} className="font-medium underline hover:opacity-80">
+              Dismiss
+            </button>
           </div>
         )}
         {successMsg && (
-          <div className="mt-4 rounded border border-[#7d8a4e] bg-[#151c12] p-3 text-xs text-[#7d8a4e]">
+          <div className="mt-4 rounded-md border border-semantic-success/30 bg-semantic-success/10 p-3.5 text-xs text-semantic-success">
             {successMsg}
           </div>
         )}
 
         {/* Navigation Tabs */}
-        <nav className="mt-6 flex flex-wrap gap-2 border-b border-[#262922] pb-px">
+        <nav className="mt-6 flex flex-wrap gap-1 border-b border-hairline pb-px">
           {(
             [
               ["overview", "Evidence & Ingestion"],
@@ -359,10 +379,10 @@ export default function InvestigationPage() {
             <button
               key={key}
               onClick={() => setActiveTab(key)}
-              className={`px-3 py-2 text-xs font-medium border-b-2 transition ${
+              className={`px-3.5 py-2.5 text-xs font-medium border-b-2 transition-colors ${
                 activeTab === key
-                  ? "border-[#b4532a] text-[#ece7d5]"
-                  : "border-transparent text-[#8a8674] hover:text-[#ece7d5]"
+                  ? "border-primary text-ink"
+                  : "border-transparent text-muted hover:text-ink hover:border-hairline-strong"
               }`}
             >
               {label}
@@ -379,13 +399,13 @@ export default function InvestigationPage() {
             {/* Left Column: Entities & Claims */}
             <div className="space-y-6">
               {/* Add Entity Card */}
-              <div className="rounded border border-[#262922] bg-[#151713] p-4">
-                <h2 className="text-sm font-medium text-[#ece7d5]">Register Target Entity</h2>
-                <form onSubmit={onAddEntity} className="mt-3 flex gap-2">
+              <div className="rounded-lg border border-hairline bg-surface-card p-5">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink">Register Target Entity</h2>
+                <form onSubmit={onAddEntity} className="mt-3.5 flex gap-2">
                   <select
                     value={schema}
                     onChange={(e) => setSchema(e.target.value)}
-                    className="rounded border border-[#3a3d32] bg-[#0c0d0b] px-3 py-1.5 text-xs text-[#ece7d5]"
+                    className="rounded-md border border-hairline bg-canvas-soft px-3 py-1.5 text-xs text-ink outline-none focus:border-primary focus:bg-surface-card transition-colors"
                   >
                     {ENTITY_SCHEMAS.map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -396,11 +416,11 @@ export default function InvestigationPage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Canonical Name (e.g. Arun Kumar)"
-                    className="flex-1 rounded border border-[#3a3d32] bg-[#0c0d0b] px-3 py-1.5 text-xs text-[#ece7d5] placeholder-[#6a6858]"
+                    className="flex-1 rounded-md border border-hairline bg-canvas-soft px-3 py-1.5 text-xs text-ink placeholder:text-muted outline-none focus:border-primary focus:bg-surface-card transition-colors"
                   />
                   <button
                     type="submit"
-                    className="rounded bg-[#2a2d24] px-4 py-1.5 text-xs font-medium text-[#ece7d5] hover:bg-[#3a3d32]"
+                    className="rounded-md border border-hairline-strong bg-surface-card px-4 py-1.5 text-xs font-medium text-ink hover:bg-canvas-soft transition-colors"
                   >
                     Add Entity
                   </button>
@@ -408,29 +428,29 @@ export default function InvestigationPage() {
               </div>
 
               {/* Entities List */}
-              <div className="rounded border border-[#262922] bg-[#151713] p-4">
+              <div className="rounded-lg border border-hairline bg-surface-card p-5">
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-medium text-[#ece7d5]">
+                  <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink">
                     Tracked Entities ({entities.length})
                   </h2>
                 </div>
-                <div className="mt-3 divide-y divide-[#262922] max-h-72 overflow-y-auto">
+                <div className="mt-3.5 divide-y divide-hairline max-h-72 overflow-y-auto">
                   {entities.length === 0 ? (
-                    <div className="py-4 text-xs text-[#8a8674]">
+                    <div className="py-4 text-xs text-muted">
                       No entities registered. Add a target entity above or extract from evidence.
                     </div>
                   ) : (
                     entities.map((e) => (
-                      <div key={e.id} className="py-2 flex items-center justify-between text-xs">
+                      <div key={e.id} className="py-2.5 flex items-center justify-between text-xs">
                         <div>
-                          <span className="font-medium text-[#ece7d5]">{e.canonical_name}</span>
+                          <span className="font-medium text-ink">{e.canonical_name}</span>
                           {e.aliases && e.aliases.length > 0 && (
-                            <span className="ml-2 text-[#8a8674]">
+                            <span className="ml-2 text-muted">
                               aka {e.aliases.join(", ")}
                             </span>
                           )}
                         </div>
-                        <span className="rounded bg-[#22241d] px-2 py-0.5 font-mono text-[10px] text-[#a8a28e]">
+                        <span className="rounded-pill border border-hairline bg-surface-strong px-2 py-0.5 font-mono text-[10px] text-body">
                           {e.schema}
                         </span>
                       </div>
@@ -440,28 +460,28 @@ export default function InvestigationPage() {
               </div>
 
               {/* Grounded Claims List */}
-              <div className="rounded border border-[#262922] bg-[#151713] p-4">
-                <h2 className="text-sm font-medium text-[#ece7d5]">
+              <div className="rounded-lg border border-hairline bg-surface-card p-5">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink">
                   Extracted Claims ({claims.length})
                 </h2>
-                <div className="mt-3 divide-y divide-[#262922] max-h-72 overflow-y-auto">
+                <div className="mt-3.5 divide-y divide-hairline max-h-72 overflow-y-auto">
                   {claims.length === 0 ? (
-                    <div className="py-4 text-xs text-[#8a8674]">
+                    <div className="py-4 text-xs text-muted">
                       No claims extracted yet. Ingest documents and click Extract Assertions.
                     </div>
                   ) : (
                     claims.map((c) => (
-                      <div key={c.id} className="py-2.5 text-xs">
+                      <div key={c.id} className="py-3 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="font-mono text-[#b4532a]">{c.predicate}</span>
-                          <span className="font-mono text-[10px] text-[#8a8674]">{c.claim_status}</span>
+                          <span className="font-mono font-medium text-primary">{c.predicate}</span>
+                          <span className="rounded-pill bg-surface-strong px-2 py-0.5 font-mono text-[10px] text-muted">{c.claim_status}</span>
                         </div>
                         {c.value && (
-                          <div className="mt-1 font-mono text-[#ece7d5]">Value: {c.value}</div>
+                          <div className="mt-1 font-mono text-ink">Value: {c.value}</div>
                         )}
                         {c.evidence_id && (
-                          <div className="mt-1 border-l-2 border-[#b4532a] pl-2 italic text-[#a8a28e]">
-                            Grounded in Evidence: <span className="font-mono text-[10px]">{c.evidence_id}</span>
+                          <div className="mt-1.5 rounded-r-md border-l-2 border-primary/60 bg-canvas-soft p-2 italic text-body">
+                            Grounded in Evidence: <span className="font-mono text-[10px] text-ink">{c.evidence_id}</span>
                           </div>
                         )}
                       </div>
@@ -474,39 +494,39 @@ export default function InvestigationPage() {
             {/* Right Column: Ingestion & Search */}
             <div className="space-y-6">
               {/* Document Ingest Card */}
-              <div className="rounded border border-[#262922] bg-[#151713] p-4">
-                <h2 className="text-sm font-medium text-[#ece7d5]">Upload Documents</h2>
-                <form onSubmit={onUpload} className="mt-3 flex gap-2">
+              <div className="rounded-lg border border-hairline bg-surface-card p-5">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink">Upload Documents</h2>
+                <form onSubmit={onUpload} className="mt-3.5 flex gap-2">
                   <input
                     type="file"
                     name="file"
                     accept=".pdf,.txt,.json"
-                    className="flex-1 text-xs text-[#8a8674] file:mr-3 file:rounded file:border-0 file:bg-[#2a2d24] file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-[#ece7d5] hover:file:bg-[#3a3d32]"
+                    className="flex-1 text-xs text-body file:mr-3 file:rounded-md file:border-0 file:bg-surface-strong file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-ink hover:file:bg-hairline-strong transition-colors"
                   />
                   <button
                     type="submit"
-                    className="rounded bg-[#b4532a] px-4 py-1.5 text-xs font-medium text-[#ece7d5] hover:bg-[#c85f32]"
+                    className="rounded-md bg-primary hover:bg-primary-active px-4 py-1.5 text-xs font-medium text-white transition-colors"
                   >
                     Ingest Document
                   </button>
                 </form>
 
                 {/* Ingested Documents List */}
-                <div className="mt-4 divide-y divide-[#262922]">
+                <div className="mt-4 divide-y divide-hairline">
                   {documents.length === 0 ? (
-                    <div className="py-2 text-xs text-[#8a8674]">
+                    <div className="py-3 text-xs text-muted">
                       No documents stored yet. Upload a PDF, text, or JSON file above.
                     </div>
                   ) : (
                     documents.map((d) => (
-                      <div key={d.id} className="py-2 flex items-center justify-between text-xs">
+                      <div key={d.id} className="py-2.5 flex items-center justify-between text-xs">
                         <div className="truncate max-w-[280px]">
-                          <div className="font-medium text-[#ece7d5] truncate">{d.title}</div>
-                          <div className="font-mono text-[10px] text-[#8a8674] truncate">
+                          <div className="font-medium text-ink truncate">{d.title}</div>
+                          <div className="font-mono text-[10px] text-muted truncate">
                             SHA: {d.content_hash}
                           </div>
                         </div>
-                        <span className="rounded bg-[#1e2417] px-2 py-0.5 font-mono text-[10px] text-[#7d8a4e]">
+                        <span className="rounded-pill border border-semantic-success/30 bg-semantic-success/10 px-2 py-0.5 font-mono text-[10px] text-semantic-success">
                           {d.extraction_status}
                         </span>
                       </div>
@@ -516,13 +536,13 @@ export default function InvestigationPage() {
               </div>
 
               {/* Hybrid Workspace Search */}
-              <div className="rounded border border-[#262922] bg-[#151713] p-4">
-                <h2 className="text-sm font-medium text-[#ece7d5]">Evidentiary Hybrid Search</h2>
-                <form onSubmit={onSearch} className="mt-3 flex gap-2">
+              <div className="rounded-lg border border-hairline bg-surface-card p-5">
+                <h2 className="text-sm font-semibold tracking-[-0.01em] text-ink">Evidentiary Hybrid Search</h2>
+                <form onSubmit={onSearch} className="mt-3.5 flex gap-2">
                   <select
                     value={searchType}
                     onChange={(e) => setSearchType(e.target.value)}
-                    className="rounded border border-[#3a3d32] bg-[#0c0d0b] px-3 py-1.5 text-xs text-[#ece7d5]"
+                    className="rounded-md border border-hairline bg-canvas-soft px-3 py-1.5 text-xs text-ink outline-none focus:border-primary focus:bg-surface-card transition-colors"
                   >
                     <option value="all">All Types</option>
                     <option value="entity">Entities</option>
@@ -534,12 +554,12 @@ export default function InvestigationPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search entities, amounts, evidence spans..."
-                    className="flex-1 rounded border border-[#3a3d32] bg-[#0c0d0b] px-3 py-1.5 text-xs text-[#ece7d5] placeholder-[#6a6858]"
+                    className="flex-1 rounded-md border border-hairline bg-canvas-soft px-3 py-1.5 text-xs text-ink placeholder:text-muted outline-none focus:border-primary focus:bg-surface-card transition-colors"
                   />
                   <button
                     type="submit"
                     disabled={searching}
-                    className="rounded bg-[#b4532a] px-4 py-1.5 text-xs font-medium text-[#ece7d5] hover:bg-[#c85f32] disabled:opacity-50"
+                    className="rounded-md bg-primary hover:bg-primary-active px-4 py-1.5 text-xs font-medium text-white transition-colors disabled:opacity-50"
                   >
                     {searching ? "Searching…" : "Search"}
                   </button>
@@ -547,18 +567,18 @@ export default function InvestigationPage() {
 
                 {searchResults && (
                   <div className="mt-4 space-y-3 max-h-96 overflow-y-auto">
-                    <div className="text-xs text-[#8a8674]">
+                    <div className="text-xs text-muted">
                       {searchResults.length} results found for &quot;{searchQuery}&quot;
                     </div>
                     {searchResults.map((r) => (
-                      <div key={r.id} className="rounded border border-[#2a2c24] bg-[#0c0d0b] p-3 text-xs">
+                      <div key={r.id} className="rounded-md border border-hairline bg-canvas-soft p-3 text-xs">
                         <div className="flex items-center justify-between">
-                          <span className="font-semibold text-[#ece7d5]">{r.title}</span>
-                          <span className="font-mono text-[10px] text-[#b4532a] uppercase">{r.type}</span>
+                          <span className="font-semibold text-ink">{r.title}</span>
+                          <span className="rounded-pill bg-surface-card px-2 py-0.5 font-mono text-[10px] text-primary uppercase">{r.type}</span>
                         </div>
-                        <p className="mt-1 text-[#a8a28e]">{r.snippet}</p>
+                        <p className="mt-1 text-body">{r.snippet}</p>
                         {r.evidence?.quoted_span && (
-                          <div className="mt-2 border-l-2 border-[#b4532a] pl-2 italic text-[#ece7d5]">
+                          <div className="mt-2 rounded-r-md border-l-2 border-primary/60 bg-surface-card p-2 italic text-ink">
                             &quot;{r.evidence.quoted_span}&quot;
                           </div>
                         )}
@@ -573,26 +593,26 @@ export default function InvestigationPage() {
 
         {/* TAB 2: KNOWLEDGE GRAPH */}
         {activeTab === "graph" && (
-          <div className="rounded border border-[#262922] bg-[#151713] p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262922] pb-4">
+          <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
               <div>
-                <h2 className="text-base font-medium text-[#ece7d5]">Relational Knowledge Graph</h2>
-                <p className="text-xs text-[#8a8674]">1 to 3-hop recursive entity and ownership traversal</p>
+                <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Relational Knowledge Graph</h2>
+                <p className="text-xs text-muted">1 to 3-hop recursive entity and ownership traversal</p>
               </div>
               <div className="flex items-center gap-4 text-xs">
-                <label className="flex items-center gap-2 text-[#ece7d5]">
+                <label className="flex items-center gap-2 text-ink">
                   <input
                     type="checkbox"
                     checked={graphEvidenceOnly}
                     onChange={(e) => setGraphEvidenceOnly(e.target.checked)}
-                    className="rounded border-[#3a3d32] bg-[#0c0d0b]"
+                    className="rounded border-hairline accent-primary"
                   />
                   Evidence-Backed Only
                 </label>
                 <select
                   value={graphMaxHops}
                   onChange={(e) => setGraphMaxHops(Number(e.target.value))}
-                  className="rounded border border-[#3a3d32] bg-[#0c0d0b] px-2 py-1 text-xs text-[#ece7d5]"
+                  className="rounded-md border border-hairline bg-canvas-soft px-2.5 py-1 text-xs text-ink outline-none focus:border-primary"
                 >
                   <option value={1}>1 Hop</option>
                   <option value={2}>2 Hops</option>
@@ -600,7 +620,7 @@ export default function InvestigationPage() {
                 </select>
                 <button
                   onClick={loadGraph}
-                  className="rounded bg-[#2a2d24] px-3 py-1 font-medium text-[#ece7d5] hover:bg-[#3a3d32]"
+                  className="rounded-md border border-hairline-strong bg-surface-card px-3 py-1 font-medium text-ink hover:bg-canvas-soft transition-colors"
                 >
                   Refresh Graph
                 </button>
@@ -608,28 +628,28 @@ export default function InvestigationPage() {
             </div>
 
             {graphLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Loading graph topology…</div>
+              <div className="py-12 text-center text-xs text-muted">Loading graph topology…</div>
             ) : !graphData || graphData.edges.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">
+              <div className="py-12 text-center text-xs text-muted">
                 No relational connections mapped yet. Run extraction to discover relationships.
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="rounded border border-[#262922] bg-[#0c0d0b] p-3 text-center">
-                    <div className="text-lg font-semibold text-[#ece7d5]">{graphData.nodes.length}</div>
-                    <div className="text-[10px] text-[#8a8674] uppercase tracking-wider">Nodes</div>
+                  <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
+                    <div className="text-2xl font-normal tracking-[-0.03em] text-ink">{graphData.nodes.length}</div>
+                    <div className="text-[10px] text-muted uppercase tracking-wider mt-1">Nodes</div>
                   </div>
-                  <div className="rounded border border-[#262922] bg-[#0c0d0b] p-3 text-center">
-                    <div className="text-lg font-semibold text-[#b4532a]">{graphData.edges.length}</div>
-                    <div className="text-[10px] text-[#8a8674] uppercase tracking-wider">Edges</div>
+                  <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
+                    <div className="text-2xl font-normal tracking-[-0.03em] text-primary">{graphData.edges.length}</div>
+                    <div className="text-[10px] text-muted uppercase tracking-wider mt-1">Edges</div>
                   </div>
                 </div>
 
                 {/* Edge Inspector Table */}
-                <div className="overflow-x-auto rounded border border-[#262922]">
+                <div className="overflow-hidden rounded-lg border border-hairline">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-[#1c1f19] text-[#8a8674] font-mono text-[10px] uppercase">
+                    <thead className="border-b border-hairline bg-canvas-soft font-mono text-[10px] uppercase text-muted">
                       <tr>
                         <th className="p-3">Subject</th>
                         <th className="p-3">Predicate</th>
@@ -638,19 +658,19 @@ export default function InvestigationPage() {
                         <th className="p-3">Evidence Linked</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#262922] bg-[#0c0d0b] text-[#ece7d5]">
+                    <tbody className="divide-y divide-hairline bg-surface-card text-ink">
                       {graphData.edges.map((e) => {
                         const sub = graphData.nodes.find((n) => n.id === e.subject_id);
                         const obj = graphData.nodes.find((n) => n.id === e.object_id);
                         return (
-                          <tr key={e.id} className="hover:bg-[#151713]">
+                          <tr key={e.id} className="hover:bg-canvas-soft/80 transition-colors">
                             <td className="p-3 font-medium">{sub?.canonical_name || e.subject_id}</td>
-                            <td className="p-3 font-mono text-[#b4532a]">{e.predicate}</td>
+                            <td className="p-3 font-mono font-medium text-primary">{e.predicate}</td>
                             <td className="p-3 font-medium">{obj?.canonical_name || e.object_id}</td>
                             <td className="p-3 font-mono">
                               {e.confidence ? `${Math.round(e.confidence * 100)}%` : "100%"}
                             </td>
-                            <td className="p-3 font-mono text-[#7d8a4e]">
+                            <td className="p-3 font-mono text-semantic-success">
                               {e.evidence_ids.length > 0 ? `${e.evidence_ids.length} citations` : "0 (Ungrounded)"}
                             </td>
                           </tr>
@@ -664,28 +684,32 @@ export default function InvestigationPage() {
           </div>
         )}
 
-        {/* TAB 3: TIMELINE */}
+        {/* TAB 3: TIMELINE (Cursor signature pastel pills) */}
         {activeTab === "timeline" && (
-          <div className="rounded border border-[#262922] bg-[#151713] p-6 space-y-6">
-            <div className="border-b border-[#262922] pb-4">
-              <h2 className="text-base font-medium text-[#ece7d5]">Chronological Timeline</h2>
-              <p className="text-xs text-[#8a8674]">Chronological events reconstructed from filings, transactions, and registry dates</p>
+          <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
+            <div className="border-b border-hairline pb-4">
+              <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Chronological Timeline</h2>
+              <p className="text-xs text-muted">Chronological events reconstructed from filings, transactions, and registry dates</p>
             </div>
 
             {timelineLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Loading chronological timeline…</div>
+              <div className="py-12 text-center text-xs text-muted">Loading chronological timeline…</div>
             ) : timelineEvents.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">
+              <div className="py-12 text-center text-xs text-muted">
                 No timeline events recorded yet. Run extraction on dated evidence to build the timeline.
               </div>
             ) : (
-              <div className="relative border-l border-[#262922] ml-4 space-y-6 pl-6">
+              <div className="relative border-l border-hairline ml-4 space-y-6 pl-6">
                 {timelineEvents.map((ev) => (
                   <div key={ev.id} className="relative">
-                    <div className="absolute -left-[31px] top-1 h-2.5 w-2.5 rounded-full bg-[#b4532a]" />
-                    <div className="font-mono text-xs text-[#b4532a]">{ev.timestamp ? ev.timestamp.slice(0, 10) : "Undated"}</div>
-                    <div className="mt-0.5 text-sm font-medium text-[#ece7d5]">{ev.event_type}</div>
-                    <p className="mt-1 text-xs text-[#a8a28e]">{ev.description}</p>
+                    <div className="absolute -left-[31px] top-1.5 h-2.5 w-2.5 rounded-full bg-primary ring-4 ring-canvas" />
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs text-muted">{ev.timestamp ? ev.timestamp.slice(0, 10) : "Undated"}</span>
+                      <span className={`rounded-pill px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider font-semibold ${getTimelinePillClass(ev.event_type)}`}>
+                        {ev.event_type}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs text-body leading-relaxed">{ev.description}</p>
                   </div>
                 ))}
               </div>
@@ -695,59 +719,59 @@ export default function InvestigationPage() {
 
         {/* TAB 4: CONTRADICTIONS */}
         {activeTab === "contradictions" && (
-          <div className="rounded border border-[#262922] bg-[#151713] p-6 space-y-6">
-            <div className="border-b border-[#262922] pb-4">
-              <h2 className="text-base font-medium text-[#ece7d5]">Cross-Source Contradictions</h2>
-              <p className="text-xs text-[#8a8674]">Automated discrepancy detection distinguishing semantic differences from direct factual conflicts</p>
+          <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
+            <div className="border-b border-hairline pb-4">
+              <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Cross-Source Contradictions</h2>
+              <p className="text-xs text-muted">Automated discrepancy detection distinguishing semantic differences from direct factual conflicts</p>
             </div>
 
             {contradictionsLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Scanning for conflicting assertions…</div>
+              <div className="py-12 text-center text-xs text-muted">Scanning for conflicting assertions…</div>
             ) : contradictions.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#7d8a4e]">
+              <div className="py-12 text-center text-xs text-semantic-success">
                 No contradictory assertions found across ingested documents.
               </div>
             ) : (
               <div className="space-y-4">
                 {contradictions.map((con, idx) => (
-                  <div key={idx} className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-xs space-y-3">
+                  <div key={idx} className="rounded-lg border border-hairline bg-canvas-soft p-5 text-xs space-y-3">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span
-                          className={`rounded px-2 py-0.5 font-mono text-[10px] font-bold ${
+                          className={`rounded-pill px-2.5 py-0.5 font-mono text-[10px] font-bold ${
                             con.type === "DIRECT_CONTRADICTION"
-                              ? "bg-[#221312] text-[#cf4d44] border border-[#cf4d44]"
-                              : "bg-[#242115] text-[#d97706] border border-[#d97706]"
+                              ? "bg-semantic-error/10 text-semantic-error border border-semantic-error/30"
+                              : "bg-[#c08532]/15 text-[#c08532] border border-[#c08532]/40"
                           }`}
                         >
                           {con.type}
                         </span>
-                        <span className="font-medium text-[#ece7d5]">{con.subject_name}</span>
+                        <span className="font-medium text-ink">{con.subject_name}</span>
                       </div>
-                      <span className="font-mono text-[#8a8674]">{con.predicate}</span>
+                      <span className="font-mono text-muted">{con.predicate}</span>
                     </div>
 
-                    <p className="text-[#ece7d5]">{con.explanation}</p>
+                    <p className="text-ink">{con.explanation}</p>
 
-                    <div className="grid gap-3 sm:grid-cols-2 pt-2 border-t border-[#262922]">
-                      <div className="rounded border border-[#262922] bg-[#151713] p-3">
-                        <div className="text-[10px] font-mono text-[#8a8674]">Assertion A</div>
-                        <div className="font-mono text-sm font-semibold text-[#ece7d5] mt-1">
+                    <div className="grid gap-3 sm:grid-cols-2 pt-2 border-t border-hairline">
+                      <div className="rounded-md border border-hairline bg-surface-card p-3.5">
+                        <div className="text-[10px] font-mono text-muted">Assertion A</div>
+                        <div className="font-mono text-sm font-semibold text-ink mt-1">
                           {con.claim_a.value || "No value"} {con.claim_a.unit || ""}
                         </div>
                         {con.claim_a.evidence_quote && (
-                          <div className="mt-2 text-xs italic text-[#a8a28e]">
+                          <div className="mt-2 text-xs italic text-body">
                             &quot;{con.claim_a.evidence_quote}&quot;
                           </div>
                         )}
                       </div>
-                      <div className="rounded border border-[#262922] bg-[#151713] p-3">
-                        <div className="text-[10px] font-mono text-[#8a8674]">Assertion B</div>
-                        <div className="font-mono text-sm font-semibold text-[#ece7d5] mt-1">
+                      <div className="rounded-md border border-hairline bg-surface-card p-3.5">
+                        <div className="text-[10px] font-mono text-muted">Assertion B</div>
+                        <div className="font-mono text-sm font-semibold text-ink mt-1">
                           {con.claim_b.value || "No value"} {con.claim_b.unit || ""}
                         </div>
                         {con.claim_b.evidence_quote && (
-                          <div className="mt-2 text-xs italic text-[#a8a28e]">
+                          <div className="mt-2 text-xs italic text-body">
                             &quot;{con.claim_b.evidence_quote}&quot;
                           </div>
                         )}
@@ -762,18 +786,18 @@ export default function InvestigationPage() {
 
         {/* TAB 5: FINANCIAL AUDIT */}
         {activeTab === "financials" && (
-          <div className="rounded border border-[#262922] bg-[#151713] p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262922] pb-4">
+          <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
               <div>
-                <h2 className="text-base font-medium text-[#ece7d5]">Forensic Wealth Reconciliation</h2>
-                <p className="text-xs text-[#8a8674]">Scenario reconstruction identifying UNRECONCILED_RESIDUAL wealth</p>
+                <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Forensic Wealth Reconciliation</h2>
+                <p className="text-xs text-muted">Scenario reconstruction identifying UNRECONCILED_RESIDUAL wealth</p>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#8a8674]">Audit Target:</span>
+                <span className="text-xs text-muted">Audit Target:</span>
                 <select
                   value={selectedEntityForFin}
                   onChange={(e) => setSelectedEntityForFin(e.target.value)}
-                  className="rounded border border-[#3a3d32] bg-[#0c0d0b] px-3 py-1.5 text-xs text-[#ece7d5]"
+                  className="rounded-md border border-hairline bg-canvas-soft px-3 py-1.5 text-xs text-ink outline-none focus:border-primary"
                 >
                   {entities.map((e) => (
                     <option key={e.id} value={e.id}>{e.canonical_name} ({e.schema})</option>
@@ -783,50 +807,50 @@ export default function InvestigationPage() {
             </div>
 
             {financialLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Computing forensic wealth ledger…</div>
+              <div className="py-12 text-center text-xs text-muted">Computing forensic wealth ledger…</div>
             ) : !financialRecon ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">
+              <div className="py-12 text-center text-xs text-muted">
                 Select an audit target above to reconcile declared assets with documented transactions.
               </div>
             ) : (
               <div className="space-y-6">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  <div className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-center">
-                    <div className="text-xl font-mono font-bold text-[#ece7d5]">
+                  <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
+                    <div className="text-xl font-mono font-bold text-ink">
                       ₹{(financialRecon.total_assets / 10000000).toFixed(2)} Cr
                     </div>
-                    <div className="text-[10px] text-[#8a8674] uppercase mt-1">Total Documented Assets</div>
+                    <div className="text-[10px] text-muted uppercase mt-1">Total Documented Assets</div>
                   </div>
-                  <div className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-center">
-                    <div className="text-xl font-mono font-bold text-[#ece7d5]">
+                  <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
+                    <div className="text-xl font-mono font-bold text-ink">
                       ₹{(financialRecon.total_liabilities / 10000000).toFixed(2)} Cr
                     </div>
-                    <div className="text-[10px] text-[#8a8674] uppercase mt-1">Documented Liabilities</div>
+                    <div className="text-[10px] text-muted uppercase mt-1">Documented Liabilities</div>
                   </div>
-                  <div className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-center">
-                    <div className="text-xl font-mono font-bold text-[#moss]">
+                  <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
+                    <div className="text-xl font-mono font-bold text-semantic-success">
                       ₹{(financialRecon.net_worth / 10000000).toFixed(2)} Cr
                     </div>
-                    <div className="text-[10px] text-[#8a8674] uppercase mt-1">Net Worth</div>
+                    <div className="text-[10px] text-muted uppercase mt-1">Net Worth</div>
                   </div>
-                  <div className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-center">
+                  <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
                     <div
                       className={`text-xl font-mono font-bold ${
-                        financialRecon.unreconciled_residual > 0 ? "text-[#cf4d44]" : "text-[#7d8a4e]"
+                        financialRecon.unreconciled_residual > 0 ? "text-semantic-error" : "text-semantic-success"
                       }`}
                     >
                       ₹{(financialRecon.unreconciled_residual / 10000000).toFixed(2)} Cr
                     </div>
-                    <div className="text-[10px] text-[#8a8674] uppercase mt-1">Unreconciled Residual</div>
+                    <div className="text-[10px] text-muted uppercase mt-1">Unreconciled Residual</div>
                   </div>
                 </div>
 
-                <div className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-xs space-y-2">
-                  <div className="font-semibold text-[#ece7d5]">Forensic Status: <span className="font-mono text-[#b4532a]">{financialRecon.status}</span></div>
-                  <p className="text-[#a8a28e]">
+                <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-xs space-y-2">
+                  <div className="font-semibold text-ink">Forensic Status: <span className="font-mono text-primary">{financialRecon.status}</span></div>
+                  <p className="text-body">
                     Expected wealth computed from documented salary income (₹{(financialRecon.documented_income / 10000000).toFixed(2)} Cr) and documented borrowings (₹{(financialRecon.documented_borrowing / 10000000).toFixed(2)} Cr).
                   </p>
-                  <div className="text-[11px] text-[#8a8674] pt-2">
+                  <div className="text-[11px] text-muted pt-2">
                     Evidence Footprint: {financialRecon.evidence_references.length} verified citation rows.
                   </div>
                 </div>
@@ -837,39 +861,39 @@ export default function InvestigationPage() {
 
         {/* TAB 6: ENTITY RESOLUTION */}
         {activeTab === "resolution" && (
-          <div className="rounded border border-[#262922] bg-[#151713] p-6 space-y-6">
-            <div className="border-b border-[#262922] pb-4">
-              <h2 className="text-base font-medium text-[#ece7d5]">Duplicate & Alias Resolution</h2>
-              <p className="text-xs text-[#8a8674]">Deterministic identifier matching and normalized fuzzy name similarity</p>
+          <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
+            <div className="border-b border-hairline pb-4">
+              <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Duplicate & Alias Resolution</h2>
+              <p className="text-xs text-muted">Deterministic identifier matching and normalized fuzzy name similarity</p>
             </div>
 
             {resolvingLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Scanning entity resolution candidates…</div>
+              <div className="py-12 text-center text-xs text-muted">Scanning entity resolution candidates…</div>
             ) : resolutionCandidates.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#7d8a4e]">
+              <div className="py-12 text-center text-xs text-semantic-success">
                 No pending duplicate candidate pairs detected.
               </div>
             ) : (
               <div className="space-y-4">
                 {resolutionCandidates.map((cand, idx) => (
-                  <div key={idx} className="rounded border border-[#262922] bg-[#0c0d0b] p-4 text-xs flex flex-wrap items-center justify-between gap-4">
+                  <div key={idx} className="rounded-lg border border-hairline bg-canvas-soft p-4 text-xs flex flex-wrap items-center justify-between gap-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-3">
-                        <span className="font-medium text-[#ece7d5]">{cand.entity_a_name}</span>
-                        <span className="font-mono text-[#8a8674]">↔</span>
-                        <span className="font-medium text-[#ece7d5]">{cand.entity_b_name}</span>
+                        <span className="font-medium text-ink">{cand.entity_a_name}</span>
+                        <span className="font-mono text-muted">↔</span>
+                        <span className="font-medium text-ink">{cand.entity_b_name}</span>
                       </div>
-                      <div className="text-[#a8a28e] flex items-center gap-2">
-                        <span className="font-mono text-[#b4532a]">{cand.method}</span>
+                      <div className="text-body flex items-center gap-2">
+                        <span className="font-mono text-primary">{cand.method}</span>
                         <span>•</span>
                         <span>{cand.reason}</span>
                         <span>•</span>
-                        <span className="font-mono text-[#7d8a4e]">Score: {Math.round(cand.score * 100)}%</span>
+                        <span className="font-mono text-semantic-success">Score: {Math.round(cand.score * 100)}%</span>
                       </div>
                     </div>
                     <button
                       onClick={() => onMerge(cand.entity_b_id, cand.entity_a_id)}
-                      className="rounded bg-[#b4532a] px-3 py-1.5 font-medium text-[#ece7d5] hover:bg-[#c85f32]"
+                      className="rounded-md bg-primary hover:bg-primary-active px-3.5 py-1.5 font-medium text-white transition-colors"
                     >
                       Merge into {cand.entity_a_name}
                     </button>
@@ -882,16 +906,16 @@ export default function InvestigationPage() {
 
         {/* TAB 7: EVIDENCE REPORT */}
         {activeTab === "report" && (
-          <div className="rounded border border-[#262922] bg-[#151713] p-6 space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#262922] pb-4">
+          <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
               <div>
-                <h2 className="text-base font-medium text-[#ece7d5]">Evidence-Backed Investigation Report</h2>
-                <p className="text-xs text-[#8a8674]">100% citation grounding report generator with legal audit validation</p>
+                <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Evidence-Backed Investigation Report</h2>
+                <p className="text-xs text-muted">100% citation grounding report generator with legal audit validation</p>
               </div>
               <div className="flex items-center gap-3">
                 <button
                   onClick={loadReport}
-                  className="rounded bg-[#2a2d24] px-4 py-2 text-xs font-medium text-[#ece7d5] hover:bg-[#3a3d32]"
+                  className="rounded-md border border-hairline-strong bg-surface-card px-4 py-2 text-xs font-medium text-ink hover:bg-canvas-soft transition-colors"
                 >
                   Generate Report
                 </button>
@@ -899,29 +923,29 @@ export default function InvestigationPage() {
             </div>
 
             {reportLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Compiling report and verifying citations…</div>
+              <div className="py-12 text-center text-xs text-muted">Compiling report and verifying citations…</div>
             ) : !report ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">
+              <div className="py-12 text-center text-xs text-muted">
                 Click Generate Report to compile and verify all evidence citations.
               </div>
             ) : (
               <div className="space-y-6">
-                <div className="flex items-center gap-6 rounded border border-[#262922] bg-[#0c0d0b] p-4 text-xs">
+                <div className="flex items-center gap-6 rounded-lg border border-hairline bg-canvas-soft p-4 text-xs">
                   <div>
-                    <div className="text-[10px] text-[#8a8674] uppercase">Citation Coverage</div>
-                    <div className="text-xl font-mono font-bold text-[#7d8a4e]">
+                    <div className="text-[10px] text-muted uppercase">Citation Coverage</div>
+                    <div className="text-xl font-mono font-bold text-semantic-success">
                       {report.citation_coverage_pct}%
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-[#8a8674] uppercase">Legal Audit Validation</div>
-                    <div className={`font-mono font-bold ${report.validation.is_valid ? "text-[#7d8a4e]" : "text-[#cf4d44]"}`}>
+                    <div className="text-[10px] text-muted uppercase">Legal Audit Validation</div>
+                    <div className={`font-mono font-bold ${report.validation.is_valid ? "text-semantic-success" : "text-semantic-error"}`}>
                       {report.validation.is_valid ? "Verified (100% Grounded)" : "Review required (unsupported claims)"}
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded border border-[#262922] bg-[#0c0d0b] p-6 text-xs text-[#ece7d5] font-mono whitespace-pre-wrap max-h-[500px] overflow-y-auto leading-relaxed">
+                <div className="rounded-lg border border-hairline bg-canvas-soft p-6 text-xs text-ink font-mono whitespace-pre-wrap max-h-[500px] overflow-y-auto leading-relaxed">
                   {report.markdown}
                 </div>
               </div>

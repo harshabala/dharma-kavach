@@ -3,13 +3,13 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 html,
 body {
-  background: #0b0c09;
-  color: #e8e6dc;
+  background: #f7f7f4;
+  color: #26251e;
   min-height: 100%;
 }
 
@@ -19,6 +19,6 @@ a {
 }
 
 ::selection {
-  background: #b8543f;
-  color: #e8e6dc;
+  background: #f54e00;
+  color: #ffffff;
 }

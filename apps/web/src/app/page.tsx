@@ -44,16 +44,18 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-6 py-10">
-      <header className="mb-8 border-b border-[#262922] pb-6">
-        <div className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
+    <main className="mx-auto max-w-6xl px-6 py-12">
+      <header className="mb-10 border-b border-hairline pb-8">
+        <div className="flex flex-col gap-3 md:flex-row md:items-baseline md:justify-between">
           <div>
-            <h1 className="text-3xl font-medium tracking-tight text-[#e8e6dc]">Investigations</h1>
-            <p className="mt-2 max-w-2xl text-sm text-[#8a8674]">
+            <h1 className="text-3xl font-normal tracking-[-0.03em] text-ink">
+              Investigations
+            </h1>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-body">
               Deterministic anti-corruption ledger workspace. Every assertion must be grounded in an immutable evidence span.
             </p>
           </div>
-          <span className="font-mono text-xs text-[#8a8674]">
+          <span className="font-mono text-xs text-muted">
             {items.length} {items.length === 1 ? "case active" : "cases active"}
           </span>
         </div>
@@ -62,10 +64,11 @@ export default function HomePage() {
       {/* New Investigation Form */}
       <form
         onSubmit={onSubmit}
-        className="mb-8 border border-[#262922] bg-[#12130f] p-4 transition-colors"
+        className="mb-10 rounded-lg border border-hairline bg-surface-card p-5 transition-colors"
       >
-        <div className="mb-3">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8a8674]">
+        <div className="mb-3.5 flex items-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-primary" />
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
             Open New Dossier
           </span>
         </div>
@@ -74,18 +77,18 @@ export default function HomePage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Investigation dossier title (e.g. Arun Kumar Asset Trail)"
-            className="border border-[#262922] bg-[#0b0c09] px-3.5 py-2.5 text-sm text-[#e8e6dc] outline-none placeholder:text-[#5a5749] focus:border-[#b8543f]"
+            className="rounded-md border border-hairline bg-canvas-soft px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-primary focus:bg-surface-card transition-colors"
           />
           <input
             value={target}
             onChange={(e) => setTarget(e.target.value)}
             placeholder="Target individual, company CIN, or property"
-            className="border border-[#262922] bg-[#0b0c09] px-3.5 py-2.5 text-sm text-[#e8e6dc] outline-none placeholder:text-[#5a5749] focus:border-[#b8543f]"
+            className="rounded-md border border-hairline bg-canvas-soft px-3.5 py-2.5 text-sm text-ink outline-none placeholder:text-muted focus:border-primary focus:bg-surface-card transition-colors"
           />
           <button
             type="submit"
             disabled={busy || !name.trim()}
-            className="border border-[#e8e6dc] bg-[#e8e6dc] px-5 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-[#0b0c09] transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-md bg-primary hover:bg-primary-active px-5 py-2.5 text-xs font-medium tracking-[0.04em] uppercase text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
           >
             {busy ? "Opening…" : "Open Dossier"}
           </button>
@@ -93,60 +96,60 @@ export default function HomePage() {
       </form>
 
       {error && (
-        <div className="mb-6 border border-[#b8543f]/40 bg-[#12130f] p-3 text-sm text-[#b8543f]">
+        <div className="mb-6 rounded-md border border-semantic-error/30 bg-semantic-error/10 p-3.5 text-xs text-semantic-error">
           {error}
         </div>
       )}
 
       {/* Active Investigations Table */}
-      <div className="border border-[#262922] bg-[#0b0c09]">
+      <div className="overflow-hidden rounded-lg border border-hairline bg-surface-card">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#262922] bg-[#12130f] font-mono text-[11px] uppercase tracking-[0.14em] text-[#8a8674]">
+            <thead className="border-b border-hairline bg-canvas-soft font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
               <tr>
-                <th className="px-4 py-3">Dossier Name</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3">Target Scope</th>
-                <th className="px-4 py-3 text-right">Evidence Spans</th>
-                <th className="px-4 py-3 text-right">Entities</th>
-                <th className="px-4 py-3 text-right">Claims</th>
+                <th className="px-5 py-3.5">Dossier Name</th>
+                <th className="px-5 py-3.5">Status</th>
+                <th className="px-5 py-3.5">Target Scope</th>
+                <th className="px-5 py-3.5 text-right">Evidence Spans</th>
+                <th className="px-5 py-3.5 text-right">Entities</th>
+                <th className="px-5 py-3.5 text-right">Claims</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#262922]">
+            <tbody className="divide-y divide-hairline">
               {items.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-[#8a8674]">
+                  <td colSpan={6} className="px-5 py-14 text-center text-muted">
                     No active investigative dossiers. Enter a title above to begin.
                   </td>
                 </tr>
               ) : (
                 items.map((item) => (
-                  <tr key={item.id} className="transition-colors hover:bg-[#12130f]/60">
-                    <td className="px-4 py-3.5">
+                  <tr key={item.id} className="transition-colors hover:bg-canvas-soft/80">
+                    <td className="px-5 py-4">
                       <Link
                         href={`/investigations/${item.id}`}
-                        className="font-medium text-[#e8e6dc] underline decoration-[#262922] underline-offset-4 hover:decoration-[#e8e6dc]"
+                        className="font-medium text-ink hover:text-primary transition-colors"
                       >
                         {item.name}
                       </Link>
                     </td>
-                    <td className="px-4 py-3.5">
-                      <span className="inline-block border border-[#262922] bg-[#12130f] px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider text-[#e8e6dc]">
+                    <td className="px-5 py-4">
+                      <span className="inline-block rounded-pill border border-hairline bg-surface-strong px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-wider text-ink">
                         {item.status}
                       </span>
                     </td>
-                    <td className="px-4 py-3.5 text-[#8a8674]">
+                    <td className="px-5 py-4 text-body text-xs">
                       {item.target_entities && item.target_entities.length > 0
                         ? item.target_entities.join(", ")
                         : "—"}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-[#e8e6dc]">
+                    <td className="px-5 py-4 text-right font-mono text-body text-xs">
                       {item.evidence_count}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-[#e8e6dc]">
+                    <td className="px-5 py-4 text-right font-mono text-body text-xs">
                       {item.entity_count}
                     </td>
-                    <td className="px-4 py-3.5 text-right font-mono text-[#e8e6dc]">
+                    <td className="px-5 py-4 text-right font-mono text-body text-xs">
                       {item.claim_count}
                     </td>
                   </tr>
