@@ -190,3 +190,142 @@ export function searchInvestigation(
   );
 }
 
+
+
+export type GraphNode = {
+  id: string;
+  canonical_name: string;
+  schema: string;
+  aliases: string[];
+  properties: Record<string, unknown>;
+};
+
+export type GraphEdge = {
+  id: string;
+  subject_id: string;
+  predicate: string;
+  object_id: string;
+  confidence: number | null;
+  status: string;
+  evidence_ids: string[];
+  valid_from: string | null;
+  valid_to: string | null;
+};
+
+export type GraphData = {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+};
+
+export type TimelineEvent = {
+  id: string;
+  timestamp: string | null;
+  event_type: string;
+  description: string;
+  entity_ids: string[];
+  source: string;
+};
+
+export type ContradictionItem = {
+  type: string;
+  severity: "INFO" | "MEDIUM" | "HIGH";
+  subject_id: string | null;
+  subject_name: string;
+  predicate: string;
+  explanation: string;
+  is_independent_sources: boolean;
+  claim_a: {
+    id: string;
+    value?: string;
+    unit?: string;
+    date?: string;
+    evidence_quote?: string;
+    source_id?: string;
+  };
+  claim_b: {
+    id: string;
+    value?: string;
+    unit?: string;
+    date?: string;
+    evidence_quote?: string;
+    source_id?: string;
+  };
+};
+
+export type FinancialReconciliation = {
+  entity_id: string;
+  entity_name: string;
+  total_assets: number;
+  total_liabilities: number;
+  net_worth: number;
+  documented_income: number;
+  documented_borrowing: number;
+  documented_expenditure: number;
+  expected_wealth: number;
+  unreconciled_residual: number;
+  status: string;
+  evidence_references: string[];
+};
+
+export type ResolutionCandidate = {
+  entity_a_id: string;
+  entity_b_id: string;
+  entity_a_name: string;
+  entity_b_name: string;
+  score: number;
+  method: string;
+  reason: string;
+};
+
+export type InvestigationReport = {
+  investigation_id: string;
+  investigation_title: string;
+  citation_coverage_pct: number;
+  markdown: string;
+  html: string;
+  validation: {
+    is_valid: boolean;
+    total_claims: number;
+    grounded_claims: number;
+    citation_coverage_pct: number;
+    unsupported_claims: Array<{ claim_id: string; predicate: string; value: string; reason: string }>;
+  };
+};
+
+export function getGraph(id: string, params?: { root_entity_id?: string; max_hops?: number; min_confidence?: number; evidence_only?: boolean }): Promise<GraphData> {
+  const query = new URLSearchParams();
+  if (params?.root_entity_id) query.set("root_entity_id", params.root_entity_id);
+  if (params?.max_hops) query.set("max_hops", String(params.max_hops));
+  if (params?.min_confidence) query.set("min_confidence", String(params.min_confidence));
+  if (params?.evidence_only) query.set("evidence_only", "true");
+  const qs = query.toString();
+  return json<GraphData>(`/api/investigations/${id}/graph${qs ? `?${qs}` : ""}`);
+}
+
+export function getTimeline(id: string, entity_id?: string): Promise<TimelineEvent[]> {
+  const qs = entity_id ? `?entity_id=${entity_id}` : "";
+  return json<TimelineEvent[]>(`/api/investigations/${id}/timeline${qs}`);
+}
+
+export function getContradictions(id: string): Promise<ContradictionItem[]> {
+  return json<ContradictionItem[]>(`/api/investigations/${id}/contradictions`);
+}
+
+export function getFinancialReconciliation(id: string, entity_id: string): Promise<FinancialReconciliation> {
+  return json<FinancialReconciliation>(`/api/investigations/${id}/financial/reconciliation?entity_id=${entity_id}`);
+}
+
+export function getResolutionCandidates(id: string): Promise<ResolutionCandidate[]> {
+  return json<ResolutionCandidate[]>(`/api/investigations/${id}/resolution/candidates`);
+}
+
+export function mergeEntities(id: string, source_id: string, target_id: string): Promise<Entity> {
+  return postJson<Entity>(`/api/investigations/${id}/resolution/merge`, {
+    source_entity_id: source_id,
+    target_entity_id: target_id,
+  });
+}
+
+export function getReport(id: string, strict: boolean = false): Promise<InvestigationReport> {
+  return json<InvestigationReport>(`/api/investigations/${id}/report?strict=${strict}`);
+}

@@ -8,8 +8,8 @@
 
 html,
 body {
-  background: #0c0d0b;
-  color: #ece7d5;
+  background: #0b0c09;
+  color: #e8e6dc;
   min-height: 100%;
 }
 
@@ -19,6 +19,6 @@ a {
 }
 
 ::selection {
-  background: #b4532a;
-  color: #ece7d5;
+  background: #b8543f;
+  color: #e8e6dc;
 }
