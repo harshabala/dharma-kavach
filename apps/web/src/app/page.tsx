@@ -37,7 +37,7 @@ export default function HomePage() {
       setTarget("");
       await refresh();
     } catch {
-      setError("Could not create investigation.");
+      setError("Could not open dossier. Check server connection and try again.");
     } finally {
       setBusy(false);
     }

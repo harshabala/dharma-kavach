@@ -102,7 +102,7 @@ export default function InvestigationPage() {
         setSelectedEntityForFin(entityRows[0].id);
       }
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to load investigation.");
+      setError(e instanceof Error ? e.message : "Could not load investigation workspace. Check connection and try again.");
     }
   }, [params.id, selectedEntityForFin]);
 
@@ -121,7 +121,7 @@ export default function InvestigationPage() {
       });
       setGraphData(data);
     } catch {
-      setError("Failed to load knowledge graph.");
+      setError("Could not load knowledge graph. Verify that claims and entities are extracted.");
     } finally {
       setGraphLoading(false);
     }
@@ -134,7 +134,7 @@ export default function InvestigationPage() {
       const data = await getTimeline(params.id);
       setTimelineEvents(data);
     } catch {
-      setError("Failed to load timeline.");
+      setError("Could not load timeline. Verify that timestamped events exist.");
     } finally {
       setTimelineLoading(false);
     }
@@ -147,7 +147,7 @@ export default function InvestigationPage() {
       const data = await getContradictions(params.id);
       setContradictions(data);
     } catch {
-      setError("Failed to load contradictions.");
+      setError("Could not load contradictions. Refresh or re-extract claims.");
     } finally {
       setContradictionsLoading(false);
     }
@@ -160,7 +160,7 @@ export default function InvestigationPage() {
       const data = await getFinancialReconciliation(params.id, entityId);
       setFinancialRecon(data);
     } catch {
-      setError("Failed to compute financial reconciliation.");
+      setError("Could not compute financial reconciliation. Select a target entity and try again.");
     } finally {
       setFinancialLoading(false);
     }
@@ -173,7 +173,7 @@ export default function InvestigationPage() {
       const candidates = await getResolutionCandidates(params.id);
       setResolutionCandidates(candidates);
     } catch {
-      setError("Failed to load resolution candidates.");
+      setError("Could not load resolution candidates. Refresh and try again.");
     } finally {
       setResolvingLoading(false);
     }
@@ -186,7 +186,7 @@ export default function InvestigationPage() {
       const data = await getReport(params.id, false);
       setReport(data);
     } catch {
-      setError("Failed to generate report.");
+      setError("Could not generate forensic report. Check evidence attachments.");
     } finally {
       setReportLoading(false);
     }
@@ -209,7 +209,7 @@ export default function InvestigationPage() {
       const res = await searchInvestigation(params.id, searchQuery.trim(), searchType);
       setSearchResults(res.results);
     } catch {
-      setError("Search failed.");
+      setError("Search failed. Check query and try again.");
     } finally {
       setSearching(false);
     }
@@ -225,7 +225,7 @@ export default function InvestigationPage() {
       setSuccessMsg("Entity added.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Failed to add entity.");
+      setError(e instanceof Error ? e.message : "Could not add entity. Check name and try again.");
     }
   }
 
@@ -235,10 +235,10 @@ export default function InvestigationPage() {
     try {
       await extractInvestigation(params.id);
       await loadBase();
-      setSuccessMsg("Deterministic extraction completed.");
+      setSuccessMsg("Extraction completed.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Extraction failed.");
+      setError(e instanceof Error ? e.message : "Extraction failed. Verify documents contain readable text.");
     } finally {
       setExtracting(false);
     }
@@ -258,7 +258,7 @@ export default function InvestigationPage() {
       setSuccessMsg("Document ingested.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Upload failed.");
+      setError(e instanceof Error ? e.message : "Upload failed. Verify file format and size, then try again.");
     }
   }
 
@@ -268,17 +268,17 @@ export default function InvestigationPage() {
       await mergeEntities(params.id, sourceId, targetId);
       await loadBase();
       await loadResolution();
-      setSuccessMsg("Entities successfully merged.");
+      setSuccessMsg("Entities merged.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "Entity merge failed.");
+      setError(e instanceof Error ? e.message : "Could not merge entities. Check target entity and try again.");
     }
   }
 
   if (!item && !error) {
     return (
       <div className="flex min-h-screen items-center justify-center p-6 text-sm text-[#8a8674]">
-        Loading investigation workspace...
+        Loading investigation workspace…
       </div>
     );
   }
@@ -310,7 +310,7 @@ export default function InvestigationPage() {
               disabled={extracting}
               className="rounded bg-[#b4532a] px-4 py-2 text-xs font-medium text-[#ece7d5] hover:bg-[#c85f32] disabled:opacity-50 transition"
             >
-              {extracting ? "Extracting..." : "Run Extraction"}
+              {extracting ? "Extracting…" : "Extract Assertions"}
             </button>
           </div>
         </div>
@@ -347,13 +347,13 @@ export default function InvestigationPage() {
         <nav className="mt-6 flex flex-wrap gap-2 border-b border-[#262922] pb-px">
           {(
             [
-              ["overview", "Overview & Ingestion"],
-              ["graph", "Knowledge Graph"],
+              ["overview", "Evidence & Ingestion"],
+              ["graph", "Graph"],
               ["timeline", "Timeline"],
               ["contradictions", "Contradictions"],
-              ["financials", "Financial Audit"],
+              ["financials", "Wealth Ledger"],
               ["resolution", "Entity Resolution"],
-              ["report", "Evidence Report"],
+              ["report", "Dossier Report"],
             ] as [ActiveTab, string][]
           ).map(([key, label]) => (
             <button
@@ -402,7 +402,7 @@ export default function InvestigationPage() {
                     type="submit"
                     className="rounded bg-[#2a2d24] px-4 py-1.5 text-xs font-medium text-[#ece7d5] hover:bg-[#3a3d32]"
                   >
-                    Add
+                    Add Entity
                   </button>
                 </form>
               </div>
@@ -416,7 +416,9 @@ export default function InvestigationPage() {
                 </div>
                 <div className="mt-3 divide-y divide-[#262922] max-h-72 overflow-y-auto">
                   {entities.length === 0 ? (
-                    <div className="py-4 text-xs text-[#8a8674]">No entities registered.</div>
+                    <div className="py-4 text-xs text-[#8a8674]">
+                      No entities registered. Add a target entity above or extract from evidence.
+                    </div>
                   ) : (
                     entities.map((e) => (
                       <div key={e.id} className="py-2 flex items-center justify-between text-xs">
@@ -444,7 +446,9 @@ export default function InvestigationPage() {
                 </h2>
                 <div className="mt-3 divide-y divide-[#262922] max-h-72 overflow-y-auto">
                   {claims.length === 0 ? (
-                    <div className="py-4 text-xs text-[#8a8674]">No claims extracted yet.</div>
+                    <div className="py-4 text-xs text-[#8a8674]">
+                      No claims extracted yet. Ingest documents and click Extract Assertions.
+                    </div>
                   ) : (
                     claims.map((c) => (
                       <div key={c.id} className="py-2.5 text-xs">
@@ -483,14 +487,16 @@ export default function InvestigationPage() {
                     type="submit"
                     className="rounded bg-[#b4532a] px-4 py-1.5 text-xs font-medium text-[#ece7d5] hover:bg-[#c85f32]"
                   >
-                    Ingest
+                    Ingest Document
                   </button>
                 </form>
 
                 {/* Ingested Documents List */}
                 <div className="mt-4 divide-y divide-[#262922]">
                   {documents.length === 0 ? (
-                    <div className="py-2 text-xs text-[#8a8674]">No documents stored yet.</div>
+                    <div className="py-2 text-xs text-[#8a8674]">
+                      No documents stored yet. Upload a PDF, text, or JSON file above.
+                    </div>
                   ) : (
                     documents.map((d) => (
                       <div key={d.id} className="py-2 flex items-center justify-between text-xs">
@@ -535,7 +541,7 @@ export default function InvestigationPage() {
                     disabled={searching}
                     className="rounded bg-[#b4532a] px-4 py-1.5 text-xs font-medium text-[#ece7d5] hover:bg-[#c85f32] disabled:opacity-50"
                   >
-                    {searching ? "..." : "Search"}
+                    {searching ? "Searching…" : "Search"}
                   </button>
                 </form>
 
@@ -596,13 +602,13 @@ export default function InvestigationPage() {
                   onClick={loadGraph}
                   className="rounded bg-[#2a2d24] px-3 py-1 font-medium text-[#ece7d5] hover:bg-[#3a3d32]"
                 >
-                  Refresh
+                  Refresh Graph
                 </button>
               </div>
             </div>
 
             {graphLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Loading graph topology...</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">Loading graph topology…</div>
             ) : !graphData || graphData.edges.length === 0 ? (
               <div className="py-12 text-center text-xs text-[#8a8674]">
                 No relational connections mapped yet. Run extraction to discover relationships.
@@ -667,9 +673,11 @@ export default function InvestigationPage() {
             </div>
 
             {timelineLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Loading timeline...</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">Loading chronological timeline…</div>
             ) : timelineEvents.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">No timeline events recorded yet.</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">
+                No timeline events recorded yet. Run extraction on dated evidence to build the timeline.
+              </div>
             ) : (
               <div className="relative border-l border-[#262922] ml-4 space-y-6 pl-6">
                 {timelineEvents.map((ev) => (
@@ -694,7 +702,7 @@ export default function InvestigationPage() {
             </div>
 
             {contradictionsLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Detecting discrepancies...</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">Scanning for conflicting assertions…</div>
             ) : contradictions.length === 0 ? (
               <div className="py-12 text-center text-xs text-[#7d8a4e]">
                 No contradictory assertions found across ingested documents.
@@ -775,9 +783,11 @@ export default function InvestigationPage() {
             </div>
 
             {financialLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Computing financial ledger...</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">Computing forensic wealth ledger…</div>
             ) : !financialRecon ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Select an entity to reconcile wealth.</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">
+                Select an audit target above to reconcile declared assets with documented transactions.
+              </div>
             ) : (
               <div className="space-y-6">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
@@ -834,7 +844,7 @@ export default function InvestigationPage() {
             </div>
 
             {resolvingLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Scanning entity resolution candidates...</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">Scanning entity resolution candidates…</div>
             ) : resolutionCandidates.length === 0 ? (
               <div className="py-12 text-center text-xs text-[#7d8a4e]">
                 No pending duplicate candidate pairs detected.
@@ -883,15 +893,17 @@ export default function InvestigationPage() {
                   onClick={loadReport}
                   className="rounded bg-[#2a2d24] px-4 py-2 text-xs font-medium text-[#ece7d5] hover:bg-[#3a3d32]"
                 >
-                  Regenerate
+                  Generate Report
                 </button>
               </div>
             </div>
 
             {reportLoading ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Compiling report and verifying citations...</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">Compiling report and verifying citations…</div>
             ) : !report ? (
-              <div className="py-12 text-center text-xs text-[#8a8674]">Click Regenerate to compile report.</div>
+              <div className="py-12 text-center text-xs text-[#8a8674]">
+                Click Generate Report to compile and verify all evidence citations.
+              </div>
             ) : (
               <div className="space-y-6">
                 <div className="flex items-center gap-6 rounded border border-[#262922] bg-[#0c0d0b] p-4 text-xs">
@@ -904,7 +916,7 @@ export default function InvestigationPage() {
                   <div>
                     <div className="text-[10px] text-[#8a8674] uppercase">Legal Audit Validation</div>
                     <div className={`font-mono font-bold ${report.validation.is_valid ? "text-[#7d8a4e]" : "text-[#cf4d44]"}`}>
-                      {report.validation.is_valid ? "PASSED (100% Grounded)" : "WARNING: Unsupported claims"}
+                      {report.validation.is_valid ? "Verified (100% Grounded)" : "Review required (unsupported claims)"}
                     </div>
                   </div>
                 </div>
