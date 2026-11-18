@@ -1,3 +1,25 @@
+## 2026-11-18
+
+### Phase
+Workstream 2, span check only. Not the golden 10/2 count.
+
+### Completed
+- `verified_span` stores a quote only when it is an exact slice of the document text.
+- A quote that is not in the text is rejected.
+- The fixture passages support 7 claims, not the spec's 10. They do not contain 2 contradictions. Those counts were not padded.
+
+### Tests
+- `uv run --extra dev pytest -q`: 79 passed, 0 failed.
+- `uv run --extra dev ruff check .`: clean.
+- `uv run --extra dev ruff format --check .`: fails on untouched `app/database.py` (missing blank line). Not changed.
+
+### Ruling
+- No `Co-Authored-By` trailer. The session instruction says no attribution. `AGENTS.md` asks for one.
+- Not pushed. The owner asked to finish locally and upload later.
+
+### Next task
+Owner: confirm the North Star, choose the real test case, choose the model. Legacy branches still need a decision.
+
 ## 2026-09-16
 
 ### Phase

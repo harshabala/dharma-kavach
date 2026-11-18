@@ -78,6 +78,19 @@ def parse_stated_date(text: str | None) -> datetime | None:
     return None
 
 
+def verified_span(document_text: str, quote: str) -> tuple[int, int] | None:
+    """Return offsets only when the quote is an exact slice of the document."""
+    if not quote:
+        return None
+    start = document_text.find(quote)
+    if start < 0:
+        return None
+    end = start + len(quote)
+    if document_text[start:end] != quote:
+        return None
+    return start, end
+
+
 def _clean_name(raw: str) -> str:
     name = re.sub(r"^(the|that|a|an)\s+", "", raw.strip(), flags=re.I)
     name = re.sub(r"\s+", " ", name).strip(" .,;:")
@@ -165,6 +178,8 @@ def _extract_chunk(
         for predicate, pattern in _PATTERNS:
             match = pattern.search(sentence)
             if not match:
+                continue
+            if verified_span(chunk.text, sentence) is None:
                 continue
             _apply_match(
                 db,
@@ -280,15 +295,18 @@ def _upsert_evidence(
     )
     if existing:
         return existing
-    start = chunk.text.find(sentence)
+    found = verified_span(chunk.text, sentence)
+    if found is None:
+        raise ValueError("quoted span is not an exact slice of the document")
+    start, end = found
     row = Evidence(
         document_id=document.id,
         quoted_span=sentence,
         normalized_text=sentence.lower(),
         page=chunk.page,
         paragraph=chunk.paragraph,
-        char_start=start if start >= 0 else None,
-        char_end=(start + len(sentence)) if start >= 0 else None,
+        char_start=start,
+        char_end=end,
         extraction_method="rules",
         model=None,
     )

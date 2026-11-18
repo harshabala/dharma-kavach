@@ -64,6 +64,10 @@ Gaps:
 - Offer a local model so nothing has to leave the machine.
 - **Done when:** the golden test passes and extraction on the real test case reaches agreed
   precision and recall, with zero items lacking a verified span.
+- 2026-11-18: a quote is stored only when it is an exact slice of the document text.
+  The existing fixture passages support 7 claims, not the spec's 10, and they
+  do not contain 2 contradictions. Those counts were not padded. The real test
+  case and the model choice still need the owner. Not a scoring point.
 
 ### 3. Entity resolution and graph (SPEC phases 6 and 7)
 - **Done when:** the same person or company across documents is one node, with every merge
