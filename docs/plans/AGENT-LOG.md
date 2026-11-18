@@ -4,6 +4,8 @@
 
 Branch `agent/north-star`, created from `main` at `fe8bcfa`. Not pushed.
 
+Commit: `d97cf469a8437e97583d1f3794e9cce413fc33db`.
+
 Workstream 0 is not done. The legacy branches need the owner, and making
 GitHub equal local would be a push.
 
