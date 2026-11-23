@@ -4,6 +4,33 @@
 
 Branch `agent/north-star`. Not pushed.
 
+Commit: `58e85c6a2c6982de38dc5c2af7424babb95f3a89`.
+
+Workspace honesty only. No retheme, no new fonts, no API change. Cream tokens
+unchanged: `#f7f7f4`, `#26251e`, `#f54e00`.
+
+Claim rows show the quoted span and page instead of a raw evidence id. Missing
+or zero confidence is "Not scored" or 0%, not 100%. An ungrounded edge is not
+success green. Empty contradiction and resolution results say not checked yet,
+or that extraction has not run; they are not a green clearance. Residual wealth
+above zero is ink, not error red. Merge asks before deleting the source entity.
+No undo was added. The report still uses `strict=false`, and the copy does not
+say verified, 100% grounded, or legal audit. The dossier table waits for the
+list. Extract is not offered when no documents are stored.
+
+No invented findings, CVE ids, or investigation facts. No `npx shadcn init`.
+No new packages.
+
+Checks, from `apps/web`: `./node_modules/.bin/tsc --noEmit --pretty false --incremental false` — exit 0, no diagnostics.
+`./node_modules/.bin/next build` — exit 0. Compiled successfully. 4 static pages.
+`/` 3.23 kB. `/investigations/[id]` 7.84 kB. No test script in `apps/web`.
+Tests not run. No API change, so `pytest` and `ruff` were not run. Desktop
+browser was not connected. Screen not viewed. Not verified.
+
+## 2026-11-23
+
+Branch `agent/north-star`. Not pushed.
+
 Commit: `b9cca4b170871b8b3ad1746f0ad1ff0499ad3a2a`.
 
 Home list only. When the investigation table enters view, dossier rows fade in

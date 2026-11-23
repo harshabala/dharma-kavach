@@ -1,6 +1,39 @@
 ## 2026-11-23
 
 ### Phase
+Workspace honesty only. Not a retheme. Not an API change.
+
+### Completed
+- Claim rows show the quoted span and page. They no longer show only an evidence id.
+- Missing or zero confidence renders as "Not scored" or 0%, not 100%.
+- "0 (Ungrounded)" is not success green.
+- Empty contradictions and empty resolution results are not a green clearance before extraction. They say not checked yet, or that extraction has not run.
+- Unreconciled residual above zero is ink, not error red.
+- Merge asks before deleting the source entity. No undo was added.
+- Report still calls `getReport` with `strict=false`. Copy no longer says verified, 100% grounded, or legal audit.
+- The dossier table says it is loading until the list returns. It does not say there are no dossiers first.
+- Extract is not offered when no documents are stored.
+- Cream tokens unchanged: `#f7f7f4`, `#26251e`, `#f54e00`. No new fonts.
+
+### Tests
+- `apps/web`: `./node_modules/.bin/tsc --noEmit --pretty false --incremental false` — exit 0, no diagnostics.
+- `apps/web`: `./node_modules/.bin/next build` — exit 0. Compiled successfully. 4 static pages. `/` 3.23 kB. `/investigations/[id]` 7.84 kB.
+- No test script in `apps/web`. Tests not run.
+- No API change. `pytest` and `ruff` were not run.
+- Desktop browser was not connected. Screen not viewed. Not verified.
+
+### Ruling
+- No `npx shadcn init`. No new packages. No retheme.
+- No `Co-Authored-By` trailer. The session instruction says no attribution.
+- Not pushed.
+- Commit: `58e85c6a2c6982de38dc5c2af7424babb95f3a89`.
+
+### Next task
+Owner: confirm the North Star, choose the real test case, choose the model. Legacy branches still need a decision.
+
+## 2026-11-23
+
+### Phase
 Home motion only. In-view row order and a one-time case count. Not a data change.
 
 ### Completed
