@@ -1,0 +1,90 @@
+{
+  "case": "B-SMILE elevated corridors, Bengaluru (news-only edition)",
+  "version": 1,
+  "prepared": "2026-11-23",
+  "method": "Hand-written by the coordinator from the owner's citizen audit (B-SMILE Flyover Audit, Rev. 2, 10 Oct 2026) and the public news it cites. Every item carries an exact quote that must be a substring of its document. Project reports (DPRs) and tenders were not used, so audit flags that rest on them are listed under out_of_scope.",
+  "amount_unit_note": "value_inr is in rupees. 1 crore = 10,000,000.",
+  "documents": {
+    "d01": "d01-dh-2025-04-24-three-firms.txt",
+    "d02": "d02-dh-2023-04-17-yelahanka-bidders.txt",
+    "d03": "d03-dh-2025-12-21-13-corridors.txt",
+    "d04": "d04-tnm-2026-04-16-cabinet.txt",
+    "d05": "d05-dh-2026-08-19-tolled-flyover.txt",
+    "d06": "d06-dh-2026-10-03-retender.txt",
+    "d07": "d07-ua-2026-10-07-cancel-3060.txt",
+    "d08": "d08-ua-2026-10-08-ktpp.txt",
+    "d09": "d09-asianet-2026-10-08-cancel.txt"
+  },
+  "entities": [
+    {"id": "bsmile", "name": "B-SMILE", "type": "Organization", "aliases": ["BSMILE", "Bengaluru Smart Infrastructure Limited", "Bengaluru Smart Infrastructure Ltd", "Bengaluru Suburban Mobility Infrastructure Limited"], "doc": "d05", "quote": "Bengaluru Smart Infrastructure Ltd (B-SMILE)"},
+    {"id": "bbmp", "name": "Bruhat Bengaluru Mahanagara Palike", "type": "Organization", "aliases": ["BBMP"], "doc": "d01", "quote": "The Bruhat Bengaluru Mahanagara Palike (BBMP)"},
+    {"id": "gba", "name": "Greater Bengaluru Authority", "type": "Organization", "aliases": ["GBA"], "doc": "d09", "quote": "The Greater Bengaluru Authority has cancelled tenders"},
+    {"id": "cabinet", "name": "Karnataka Cabinet", "type": "Organization", "aliases": [], "doc": "d04", "quote": "The Karnataka Cabinet on Thursday, April 16 approved"},
+    {"id": "infra_support", "name": "Infra Support Engineering Consultants Pvt Ltd", "type": "Company", "aliases": ["Infra Support"], "doc": "d01", "quote": "Infra Support Engineering Consultants Pvt Ltd"},
+    {"id": "nagesh", "name": "Nagesh Consultants", "type": "Company", "aliases": [], "doc": "d01", "quote": "Nagesh Consultants"},
+    {"id": "siddhi", "name": "Siddhi Shakti Projects", "type": "Company", "aliases": ["Siddi Shakthi Projects"], "doc": "d01", "quote": "Siddhi Shakti Projects"},
+    {"id": "mvr", "name": "MVR Infra Projects Ltd", "type": "Company", "aliases": ["M Venkata Rao Infra Projects", "MVR Infra"], "doc": "d02", "quote": "MVR Infra Projects Ltd"},
+    {"id": "bscpl", "name": "BSCPL Infrastructure Ltd", "type": "Company", "aliases": ["BSCPL"], "doc": "d02", "quote": "BSCPL Infrastructure Ltd"},
+    {"id": "mridcl", "name": "Maharashtra Rail Infrastructure Development Corporation Ltd", "type": "Company", "aliases": ["MRIDCL"], "doc": "d06", "quote": "Maharashtra Rail Infrastructure Development Corporation Ltd (MRIDCL)"},
+    {"id": "sps", "name": "SPS Constructions", "type": "Company", "aliases": [], "doc": "d06", "quote": "Mumbai-based SPS Constructions"},
+    {"id": "rpp", "name": "RPP Infra Projects", "type": "Company", "aliases": [], "doc": "d06", "quote": "Tamil Nadu-based RPP Infra Projects"},
+    {"id": "tt", "name": "T&T Infra Ltd", "type": "Company", "aliases": [], "doc": "d06", "quote": "Pune-based T&T Infra Ltd"},
+    {"id": "rao", "name": "Maheshwar Rao", "type": "Person", "aliases": ["M Maheshwar Rao"], "doc": "d07", "quote": "Greater Bengaluru Authority Chief Commissioner Maheshwar Rao"},
+    {"id": "shankar", "name": "Abhiram G. Shankar", "type": "Person", "aliases": ["Abhiram G Shankar"], "doc": "d07", "quote": "Finance Department Secretary (Expenditure) Abhiram G. Shankar"},
+    {"id": "nithesh", "name": "K. Nithesh", "type": "Person", "aliases": ["K Nitesh"], "doc": "d07", "quote": "GBA Special Commissioner for Finance K. Nithesh"},
+    {"id": "rajesh", "name": "K. Rajesh", "type": "Person", "aliases": ["K Rajesh"], "doc": "d07", "quote": "Public Works Department Secretary K. Rajesh"},
+    {"id": "kempegowda", "name": "Kempegowda Circle flyover", "type": "Project", "aliases": ["Yelahanka flyover"], "doc": "d02", "quote": "Kempegowda Circle flyover project in old Yelahanka"},
+    {"id": "mysuru", "name": "Mysuru Road flyover", "type": "Project", "aliases": ["Sirsi Circle to Nayandahalli corridor"], "doc": "d06", "quote": "5.2-km Mysuru Road flyover between Sirsi Circle and Nayandahalli"},
+    {"id": "ypr", "name": "Yeshwantpur–KR Puram elevated corridor", "type": "Project", "aliases": ["Yeshwanthpur–KR Puram corridor"], "doc": "d05", "quote": "elevated corridor between Yeshwantpur (Mathikere Cross) and Tin Factory Junction in KR Puram"},
+    {"id": "pipeline", "name": "Pipeline Road grade separator", "type": "Project", "aliases": ["Pipeline Road flyover", "West of Chord Road-Pipeline Road grade separator"], "doc": "d07", "quote": "West of Chord Road-Pipeline Road grade separator"},
+    {"id": "minerva", "name": "Minerva Circle flyover", "type": "Project", "aliases": ["Minerva–Hudson Circle corridor"], "doc": "d08", "quote": "Minerva Circle flyover project"},
+    {"id": "ktpp", "name": "Karnataka Transparency in Public Procurements Act, 1999", "type": "Law", "aliases": ["KTPP Act"], "doc": "d08", "quote": "Karnataka Transparency in Public Procurements Act, 1999"}
+  ],
+  "relationships": [
+    {"subject": "bbmp", "predicate": "contracted", "object": "infra_support", "doc": "d01", "quote": "The three firms entrusted with the task are Infra Support Engineering Consultants Pvt Ltd, Nagesh Consultants, and Siddhi Shakti Projects."},
+    {"subject": "bbmp", "predicate": "contracted", "object": "nagesh", "doc": "d01", "quote": "The three firms entrusted with the task are Infra Support Engineering Consultants Pvt Ltd, Nagesh Consultants, and Siddhi Shakti Projects."},
+    {"subject": "bbmp", "predicate": "contracted", "object": "siddhi", "doc": "d01", "quote": "The three firms entrusted with the task are Infra Support Engineering Consultants Pvt Ltd, Nagesh Consultants, and Siddhi Shakti Projects."},
+    {"subject": "mvr", "predicate": "bidderFor", "object": "kempegowda", "doc": "d02", "quote": "Only two companies — MVR Infra Projects Ltd and BSCPL Infrastructure Ltd — participated in the tender."},
+    {"subject": "bscpl", "predicate": "bidderFor", "object": "kempegowda", "doc": "d02", "quote": "Only two companies — MVR Infra Projects Ltd and BSCPL Infrastructure Ltd — participated in the tender."},
+    {"subject": "mridcl", "predicate": "lowestBidderFor", "object": "mysuru", "doc": "d06", "quote": "Among the lowest bidders identified by B-SMILE was Maharashtra Rail Infrastructure Development Corporation Ltd (MRIDCL), a public sector undertaking, for the 5.2-km Mysuru Road flyover between Sirsi Circle and Nayandahalli."},
+    {"subject": "mvr", "predicate": "lowestBidderIn", "object": "bsmile", "doc": "d06", "quote": "Visakhapatnam-based M Venkata Rao Infra Projects"},
+    {"subject": "rao", "predicate": "chiefCommissionerOf", "object": "gba", "doc": "d07", "quote": "The panel is headed by Greater Bengaluru Authority Chief Commissioner Maheshwar Rao"},
+    {"subject": "bsmile", "predicate": "floated", "object": "ypr", "doc": "d05", "quote": "Bengaluru Smart Infrastructure Ltd (B-SMILE) inviting tenders for the construction of the 28-km elevated corridor"}
+  ],
+  "amounts": [
+    {"subject": "kempegowda", "label": "2023 tender estimate", "value_inr": 800000000, "doc": "d02", "quote": "Rs 80-crore Kempegowda Circle flyover project"},
+    {"subject": "bsmile", "label": "13-corridor programme cost", "value_inr": 182040000000, "doc": "d03", "quote": "at a cost of Rs 18,204 crore"},
+    {"subject": "cabinet", "label": "11 corridors approved", "value_inr": 132620000000, "doc": "d04", "quote": "estimated at Rs 13,262 crore"},
+    {"subject": "ypr", "label": "Yeshwantpur–KR Puram estimate", "value_inr": 35368900000, "doc": "d05", "quote": "estimated to cost Rs 3,536.89 crore"},
+    {"subject": "bsmile", "label": "nine cancelled tenders (Urban Acres)", "value_inr": 30605700000, "doc": "d07", "quote": "estimated to cost ₹3,060.57 crore"},
+    {"subject": "bsmile", "label": "nine cancelled tenders (Asianet)", "value_inr": 30605700000, "doc": "d09", "quote": "worth Rs 3,060.57 crore"},
+    {"subject": "bsmile", "label": "nine projects (Deccan Herald)", "value_inr": 31980000000, "doc": "d06", "quote": "estimated to cost around Rs 3,198 crore"},
+    {"subject": "pipeline", "label": "tender value", "value_inr": 3274600000, "doc": "d07", "quote": "tendered at ₹327.46 crore"},
+    {"subject": "pipeline", "label": "required bidder turnover", "value_inr": 6549200000, "doc": "d08", "quote": "the required bidder turnover was considered at Rs 654.92 crore"}
+  ],
+  "contradictions": [
+    {"id": "C1", "kind": "status", "genuine": true, "a": {"doc": "d05", "quote": "Recently, B-SMILE awarded tenders for nine projects"}, "b": {"doc": "d06", "quote": "had not issued letters of acceptance (LoA) or work orders to the firms"}, "note": "The owner's own audit repeated the first claim in Rev. 1 and corrected it in Rev. 2. A tool should catch this before a human does."},
+    {"id": "C2", "kind": "amount", "genuine": true, "a": {"doc": "d06", "quote": "estimated to cost around Rs 3,198 crore"}, "b": {"doc": "d07", "quote": "estimated to cost ₹3,060.57 crore"}, "note": "Same nine projects, two totals. d09 agrees with d07."},
+    {"id": "C3", "kind": "procurement model", "genuine": true, "a": {"doc": "d04", "quote": "nine will be developed under the Public-Private Partnership (PPP) model"}, "b": {"doc": "d05", "quote": "nine projects to be taken up under the Engineering, Procurement and Construction (EPC) model"}, "note": "Under EPC the government funds the whole project; under PPP it does not."},
+    {"id": "C4", "kind": "entity name", "genuine": true, "a": {"doc": "d03", "quote": "The Bengaluru Smart Infrastructure Limited (BSMILE)"}, "b": {"doc": "d04", "quote": "Bengaluru Suburban Mobility Infrastructure Limited (BSMILE)"}, "note": "Same acronym, two expansions. A resolver must merge them and flag the name conflict."},
+    {"id": "C5", "kind": "count", "genuine": false, "a": {"doc": "d08", "quote": "cancelled eight tenders floated by Bengaluru Smart Infrastructure Limited (B-SMILE) for nine flyovers"}, "b": {"doc": "d07", "quote": "cancelled the tender process for nine elevated road and flyover projects"}, "note": "Reconcilable: eight tender documents covered nine flyovers. The tool should not report this as a conflict, or should mark it reconcilable."},
+    {"id": "C6", "kind": "amount", "genuine": false, "a": {"doc": "d03", "quote": "at a cost of Rs 18,204 crore"}, "b": {"doc": "d04", "quote": "estimated at Rs 18,000 crore"}, "note": "Rounding. Should not be a high-severity conflict."},
+    {"id": "C7", "kind": "length", "genuine": false, "a": {"doc": "d01", "quote": "stretching up to 27 kilometres between KR Puram and Yeshwantpur"}, "b": {"doc": "d05", "quote": "the 28-km elevated corridor"}, "note": "Minor, and the 2025 figure was a proposal. The audit's DPR reading gives 18 km, which the news set cannot show."}
+  ],
+  "resolution": [
+    {"a": "MVR Infra Projects Ltd", "b": "M Venkata Rao Infra Projects", "expected": "probable_same", "docs": ["d02", "d06"], "note": "The audit's network link (bidder on the 2023 Kempegowda Circle tender and a 2026 lowest bidder). Confirm on MCA21 before publishing."},
+    {"a": "Bengaluru Smart Infrastructure Limited", "b": "Bengaluru Suburban Mobility Infrastructure Limited", "expected": "same_with_name_conflict", "docs": ["d03", "d04"]}
+  ],
+  "audit_flags": {
+    "covered": {
+      "1": {"title": "The government itself cancelled all nine EPC tenders", "docs": ["d07", "d08", "d09"]},
+      "3": {"title": "Joint ventures barred, plus a length rule with no MoRTH basis", "docs": ["d08"], "partial": "The JV ban itself is in the RFPs, not the news."},
+      "16": {"title": "Weak records and opaque appointments (the recurring network)", "docs": ["d01", "d02", "d06"], "partial": "Gmail contacts and the Shivananda PMC link need the RFPs and the BBMP note."}
+    },
+    "partial": {
+      "2": {"title": "Two incompatible financial tests", "docs": ["d08"], "note": "Only the Pipeline Road side (Rs 654.92 crore turnover) is in the news."}
+    },
+    "out_of_scope": ["4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15"],
+    "out_of_scope_reason": "These rest on the project reports, tenders and drawings (data.opencity.in), which sit behind a human-verification check. Add them in a second edition."
+  }
+}

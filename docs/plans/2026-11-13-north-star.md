@@ -56,6 +56,9 @@ Gaps:
 - Assemble one small real investigation from public documents only: about 15 documents with a
   hand-written answer key of entities, relationships, amounts and known contradictions.
 - **Done when:** the answer key exists and the current build is scored against it.
+- 2026-11-23 (coordinator): done, news-only edition. The case is in `apps/api/tests/cases/bsmile/` (9 documents and
+  an answer key). The baseline score is zero on every measure, with 0 unverified spans. A second edition with the
+  project reports needs the owner. Score 3 -> 4.
 
 ### 2. Extraction that meets the golden test
 - Add model-based structured extraction alongside the patterns, with every extracted item

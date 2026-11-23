@@ -1,5 +1,41 @@
 # Agent log
 
+## 2026-11-23, coordinator (Claude), B-SMILE case
+
+Branch `agent/north-star`. Workstream 1: a real test case. **Scoring point: real test case with answer key (1). Score 3 -> 4.**
+
+The owner chose this case: their own citizen audit of Bengaluru's B-SMILE elevated corridors (Rev. 2, 10 Oct 2026).
+The project reports on data.opencity.in sit behind a human-verification check, so the owner chose a news-only
+first edition.
+
+- `apps/api/tests/cases/bsmile/`: 9 short excerpts from public news (2023 to 2026); an answer key of 23 entities,
+  9 relationships, 9 amounts, 7 contradictions (4 genuine, 3 benign), 2 resolution cases, and a map of the audit's
+  16 flags (3 covered, 1 partial, 12 need the project reports); `scoring.py`; and a README.
+- `apps/api/tests/test_case_bsmile.py`:
+  - The key's quotes are exact slices, and its references resolve.
+  - The scorer counts what it is given (a self-test, so a zero is real).
+  - The case is scored, with 0 unverified spans.
+  - `test_bsmile_meets_targets` is a strict xfail until workstream 2.
+
+Baseline score:
+- 0 of 23 entities, 0 of 9 relationships, 0 of 9 amounts, 0 of 4 genuine contradictions.
+- 0 false high-severity conflicts, 0 unverified spans.
+
+The seven sentence patterns in `graph_extract.py` do not occur in real news. Targets are in `scoring.TARGETS`:
+- entities 0.80, relationships 0.60, amounts 0.80;
+- 3 of 4 genuine contradictions;
+- 0 false high-severity conflicts, 0 unverified spans.
+
+Checks: `uv run pytest`: 84 passed, 1 xfailed (was 79 passed). `ruff check` and `ruff format` are clean on the new files.
+
+Next (Grok, workstream 2):
+- Model-based extraction with verified spans, plus a local option.
+- Make `test_bsmile_meets_targets` pass without touching the key or the targets.
+- C1 ("awarded" vs "no letters of acceptance") is the one the owner's own audit got wrong in Rev. 1.
+
+Needs the owner: the project reports and tenders from OpenCity for a second edition (flags 4 to 15).
+
+
 ## 2026-11-23
 
 Branch `agent/north-star`. Not pushed.
