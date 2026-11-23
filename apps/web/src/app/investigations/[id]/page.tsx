@@ -37,6 +37,19 @@ import {
 const ENTITY_SCHEMAS = ["Person", "Organization", "Company", "Property", "Asset"];
 
 type ActiveTab = "overview" | "graph" | "timeline" | "contradictions" | "financials" | "resolution" | "report";
+type CheckStatus = "idle" | "loading" | "ready" | "error";
+
+type PendingMerge = {
+  sourceId: string;
+  targetId: string;
+  sourceName: string;
+  targetName: string;
+};
+
+function formatConfidence(value: number | null | undefined): string {
+  if (value === null || value === undefined || Number.isNaN(value)) return "Not scored";
+  return `${Math.round(value * 100)}%`;
+}
 
 export default function InvestigationPage() {
   const params = useParams<{ id: string }>();
@@ -70,14 +83,17 @@ export default function InvestigationPage() {
   const [timelineLoading, setTimelineLoading] = useState(false);
 
   const [contradictions, setContradictions] = useState<ContradictionItem[]>([]);
-  const [contradictionsLoading, setContradictionsLoading] = useState(false);
+  const [contradictionsStatus, setContradictionsStatus] = useState<CheckStatus>("idle");
 
   const [selectedEntityForFin, setSelectedEntityForFin] = useState<string>("");
   const [financialRecon, setFinancialRecon] = useState<FinancialReconciliation | null>(null);
   const [financialLoading, setFinancialLoading] = useState(false);
 
   const [resolutionCandidates, setResolutionCandidates] = useState<ResolutionCandidate[]>([]);
-  const [resolvingLoading, setResolvingLoading] = useState(false);
+  const [resolutionStatus, setResolutionStatus] = useState<CheckStatus>("idle");
+  const [pendingMerge, setPendingMerge] = useState<PendingMerge | null>(null);
+  const [merging, setMerging] = useState(false);
+  const [extractionRan, setExtractionRan] = useState(false);
 
   const [report, setReport] = useState<InvestigationReport | null>(null);
   const [reportLoading, setReportLoading] = useState(false);
@@ -142,14 +158,14 @@ export default function InvestigationPage() {
 
   const loadContradictions = useCallback(async () => {
     if (!params.id) return;
-    setContradictionsLoading(true);
+    setContradictionsStatus("loading");
     try {
       const data = await getContradictions(params.id);
       setContradictions(data);
+      setContradictionsStatus("ready");
     } catch {
+      setContradictionsStatus("error");
       setError("Could not load contradictions. Refresh or re-extract claims.");
-    } finally {
-      setContradictionsLoading(false);
     }
   }, [params.id]);
 
@@ -168,14 +184,14 @@ export default function InvestigationPage() {
 
   const loadResolution = useCallback(async () => {
     if (!params.id) return;
-    setResolvingLoading(true);
+    setResolutionStatus("loading");
     try {
       const candidates = await getResolutionCandidates(params.id);
       setResolutionCandidates(candidates);
+      setResolutionStatus("ready");
     } catch {
+      setResolutionStatus("error");
       setError("Could not load resolution candidates. Refresh and try again.");
-    } finally {
-      setResolvingLoading(false);
     }
   }, [params.id]);
 
@@ -234,7 +250,12 @@ export default function InvestigationPage() {
     setExtracting(true);
     try {
       await extractInvestigation(params.id);
+      setExtractionRan(true);
+      setContradictionsStatus("idle");
+      setResolutionStatus("idle");
       await loadBase();
+      if (activeTab === "contradictions") await loadContradictions();
+      if (activeTab === "resolution") await loadResolution();
       setSuccessMsg("Extraction completed.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
@@ -263,17 +284,24 @@ export default function InvestigationPage() {
   }
 
   async function onMerge(sourceId: string, targetId: string) {
-    if (!params.id) return;
+    if (!params.id || merging) return;
+    setMerging(true);
     try {
       await mergeEntities(params.id, sourceId, targetId);
+      setPendingMerge(null);
       await loadBase();
       await loadResolution();
-      setSuccessMsg("Entities merged.");
+      setSuccessMsg("Entities merged. The source entity was deleted.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Could not merge entities. Check target entity and try again.");
+    } finally {
+      setMerging(false);
     }
   }
+
+  const evidenceById = new Map(evidence.map((row) => [row.id, row]));
+  const assertionsPresent = extractionRan || claims.length > 0 || evidence.length > 0;
 
   if (!item && !error) {
     return (
@@ -323,13 +351,20 @@ export default function InvestigationPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              onClick={onExtract}
-              disabled={extracting}
-              className="rounded-md bg-primary hover:bg-primary-active px-4 py-2 text-xs font-medium uppercase tracking-[0.04em] text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {extracting ? "Extracting…" : "Extract Assertions"}
-            </button>
+            {documents.length === 0 ? (
+              <p className="max-w-xs text-xs text-muted">
+                Ingest a document before extracting assertions.
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={onExtract}
+                disabled={extracting}
+                className="rounded-md bg-primary hover:bg-primary-active px-4 py-2 text-xs font-medium uppercase tracking-[0.04em] text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {extracting ? "Extracting…" : "Extract Assertions"}
+              </button>
+            )}
           </div>
         </div>
 
@@ -467,10 +502,15 @@ export default function InvestigationPage() {
                 <div className="mt-3.5 divide-y divide-hairline max-h-72 overflow-y-auto">
                   {claims.length === 0 ? (
                     <div className="py-4 text-xs text-muted">
-                      No claims extracted yet. Ingest documents and click Extract Assertions.
+                      {documents.length === 0
+                        ? "No claims yet. Ingest a document before extracting assertions."
+                        : "No claims extracted yet. Run Extract Assertions."}
                     </div>
                   ) : (
-                    claims.map((c) => (
+                    claims.map((c) => {
+                      const cited = c.evidence_id ? evidenceById.get(c.evidence_id) : undefined;
+                      const quoted = cited?.quoted_span?.trim();
+                      return (
                       <div key={c.id} className="py-3 text-xs">
                         <div className="flex items-center justify-between">
                           <span className="font-mono font-medium text-primary">{c.predicate}</span>
@@ -480,12 +520,22 @@ export default function InvestigationPage() {
                           <div className="mt-1 font-mono text-ink">Value: {c.value}</div>
                         )}
                         {c.evidence_id && (
-                          <div className="mt-1.5 rounded-r-md border-l-2 border-primary/60 bg-canvas-soft p-2 italic text-body">
-                            Grounded in Evidence: <span className="font-mono text-[10px] text-ink">{c.evidence_id}</span>
+                          <div className="mt-1.5 rounded-md border border-hairline bg-canvas-soft p-2 text-body">
+                            {quoted ? (
+                              <>
+                                <p className="italic text-ink break-words">&ldquo;{quoted}&rdquo;</p>
+                                {cited?.page != null && (
+                                  <p className="mt-1 font-mono text-[10px] text-muted">Page {cited.page}</p>
+                                )}
+                              </>
+                            ) : (
+                              <p>Quoted span unavailable for this claim.</p>
+                            )}
                           </div>
                         )}
                       </div>
-                    ))
+                      );
+                    })
                   )}
                 </div>
               </div>
@@ -668,10 +718,21 @@ export default function InvestigationPage() {
                             <td className="p-3 font-mono font-medium text-primary">{e.predicate}</td>
                             <td className="p-3 font-medium">{obj?.canonical_name || e.object_id}</td>
                             <td className="p-3 font-mono">
-                              {e.confidence ? `${Math.round(e.confidence * 100)}%` : "100%"}
+                              {formatConfidence(e.confidence)}
                             </td>
-                            <td className="p-3 font-mono text-semantic-success">
+                            <td className={`p-3 font-mono ${e.evidence_ids.length > 0 ? "text-ink" : "text-body"}`}>
                               {e.evidence_ids.length > 0 ? `${e.evidence_ids.length} citations` : "0 (Ungrounded)"}
+                              {e.evidence_ids.map((id) => {
+                                const cited = evidenceById.get(id);
+                                const quoted = cited?.quoted_span?.trim();
+                                if (!quoted) return null;
+                                return (
+                                  <p key={id} className="mt-1 font-sans text-[11px] italic text-body break-words">
+                                    &ldquo;{quoted}&rdquo;
+                                    {cited?.page != null ? ` · p. ${cited.page}` : ""}
+                                  </p>
+                                );
+                              })}
                             </td>
                           </tr>
                         );
@@ -725,11 +786,21 @@ export default function InvestigationPage() {
               <p className="text-xs text-muted">Automated discrepancy detection distinguishing semantic differences from direct factual conflicts</p>
             </div>
 
-            {contradictionsLoading ? (
+            {contradictionsStatus === "loading" ? (
               <div className="py-12 text-center text-xs text-muted">Scanning for conflicting assertions…</div>
+            ) : contradictionsStatus !== "ready" ? (
+              <div className="py-12 text-center text-xs text-muted">
+                {contradictionsStatus === "error"
+                  ? "Contradictions were not checked."
+                  : "Not checked yet."}
+              </div>
+            ) : contradictions.length === 0 && !assertionsPresent ? (
+              <div className="py-12 text-center text-xs text-muted">
+                Extraction has not run. Contradictions have not been checked.
+              </div>
             ) : contradictions.length === 0 ? (
-              <div className="py-12 text-center text-xs text-semantic-success">
-                No contradictory assertions found across ingested documents.
+              <div className="py-12 text-center text-xs text-muted">
+                No contradictory assertions in the current claims.
               </div>
             ) : (
               <div className="space-y-4">
@@ -834,11 +905,7 @@ export default function InvestigationPage() {
                     <div className="text-[10px] text-muted uppercase mt-1">Net Worth</div>
                   </div>
                   <div className="rounded-lg border border-hairline bg-canvas-soft p-4 text-center">
-                    <div
-                      className={`text-xl font-mono font-bold ${
-                        financialRecon.unreconciled_residual > 0 ? "text-semantic-error" : "text-semantic-success"
-                      }`}
-                    >
+                    <div className="text-xl font-mono font-bold text-ink">
                       ₹{(financialRecon.unreconciled_residual / 10000000).toFixed(2)} Cr
                     </div>
                     <div className="text-[10px] text-muted uppercase mt-1">Unreconciled Residual</div>
@@ -867,11 +934,21 @@ export default function InvestigationPage() {
               <p className="text-xs text-muted">Deterministic identifier matching and normalized fuzzy name similarity</p>
             </div>
 
-            {resolvingLoading ? (
+            {resolutionStatus === "loading" ? (
               <div className="py-12 text-center text-xs text-muted">Scanning entity resolution candidates…</div>
+            ) : resolutionStatus !== "ready" ? (
+              <div className="py-12 text-center text-xs text-muted">
+                {resolutionStatus === "error"
+                  ? "Duplicate candidates were not checked."
+                  : "Not checked yet."}
+              </div>
+            ) : resolutionCandidates.length === 0 && !assertionsPresent ? (
+              <div className="py-12 text-center text-xs text-muted">
+                Extraction has not run. Duplicate candidates have not been checked.
+              </div>
             ) : resolutionCandidates.length === 0 ? (
-              <div className="py-12 text-center text-xs text-semantic-success">
-                No pending duplicate candidate pairs detected.
+              <div className="py-12 text-center text-xs text-muted">
+                No duplicate candidate pairs in the current entities.
               </div>
             ) : (
               <div className="space-y-4">
@@ -891,12 +968,46 @@ export default function InvestigationPage() {
                         <span className="font-mono text-semantic-success">Score: {Math.round(cand.score * 100)}%</span>
                       </div>
                     </div>
-                    <button
-                      onClick={() => onMerge(cand.entity_b_id, cand.entity_a_id)}
-                      className="rounded-md bg-primary hover:bg-primary-active px-3.5 py-1.5 font-medium text-white transition-colors"
-                    >
-                      Merge into {cand.entity_a_name}
-                    </button>
+                    {pendingMerge?.sourceId === cand.entity_b_id && pendingMerge.targetId === cand.entity_a_id ? (
+                      <div className="flex max-w-md flex-col items-stretch gap-2">
+                        <p className="text-body">
+                          Merge {pendingMerge.sourceName} into {pendingMerge.targetName}? {pendingMerge.sourceName} will be deleted. Its claims and relationships move to {pendingMerge.targetName}. This cannot be undone.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <button
+                            type="button"
+                            onClick={() => onMerge(cand.entity_b_id, cand.entity_a_id)}
+                            disabled={merging}
+                            className="rounded-md bg-primary hover:bg-primary-active px-3.5 py-1.5 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            {merging ? "Merging…" : `Merge and delete ${cand.entity_b_name}`}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setPendingMerge(null)}
+                            disabled={merging}
+                            className="rounded-md border border-hairline-strong bg-surface-card px-3.5 py-1.5 font-medium text-ink hover:bg-canvas-soft transition-colors disabled:opacity-50"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPendingMerge({
+                            sourceId: cand.entity_b_id,
+                            targetId: cand.entity_a_id,
+                            sourceName: cand.entity_b_name,
+                            targetName: cand.entity_a_name,
+                          })
+                        }
+                        className="rounded-md bg-primary hover:bg-primary-active px-3.5 py-1.5 font-medium text-white transition-colors"
+                      >
+                        Merge into {cand.entity_a_name}
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -910,7 +1021,7 @@ export default function InvestigationPage() {
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-4">
               <div>
                 <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Evidence-Backed Investigation Report</h2>
-                <p className="text-xs text-muted">100% citation grounding report generator with legal audit validation</p>
+                <p className="text-xs text-muted">Compiled with strict mode off. This is not a legal audit. Claims without an evidence row are still included.</p>
               </div>
               <div className="flex items-center gap-3">
                 <button
@@ -923,25 +1034,30 @@ export default function InvestigationPage() {
             </div>
 
             {reportLoading ? (
-              <div className="py-12 text-center text-xs text-muted">Compiling report and verifying citations…</div>
+              <div className="py-12 text-center text-xs text-muted">Compiling report…</div>
             ) : !report ? (
               <div className="py-12 text-center text-xs text-muted">
-                Click Generate Report to compile and verify all evidence citations.
+                Generate a report. Strict mode is off, so ungrounded claims are not rejected.
               </div>
             ) : (
               <div className="space-y-6">
                 <div className="flex items-center gap-6 rounded-lg border border-hairline bg-canvas-soft p-4 text-xs">
                   <div>
                     <div className="text-[10px] text-muted uppercase">Citation Coverage</div>
-                    <div className="text-xl font-mono font-bold text-semantic-success">
-                      {report.citation_coverage_pct}%
+                    <div className="text-xl font-mono font-bold text-ink">
+                      {report.validation.total_claims === 0 ? "—" : `${report.citation_coverage_pct}%`}
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-muted uppercase">Legal Audit Validation</div>
-                    <div className={`font-mono font-bold ${report.validation.is_valid ? "text-semantic-success" : "text-semantic-error"}`}>
-                      {report.validation.is_valid ? "Verified (100% Grounded)" : "Review required (unsupported claims)"}
+                    <div className="text-[10px] text-muted uppercase">Grounding check</div>
+                    <div className="font-mono font-bold text-ink">
+                      {report.validation.total_claims === 0
+                        ? "No claims to check"
+                        : report.validation.is_valid
+                          ? "Each listed claim has an evidence row"
+                          : "Some claims have no evidence row"}
                     </div>
+                    <p className="mt-1 text-muted">Strict mode is off. This is not a legal audit.</p>
                   </div>
                 </div>
 

@@ -12,6 +12,7 @@ function prefersReducedMotion() {
 
 export default function HomePage() {
   const [items, setItems] = useState<Investigation[]>([]);
+  const [listState, setListState] = useState<"loading" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
@@ -27,11 +28,13 @@ export default function HomePage() {
       const next = await listInvestigations();
       setItems(next);
       setError(null);
+      setListState("ready");
       if (prefersReducedMotion() || counted.current) {
         setCaseCount(next.length);
         if (next.length > 0) counted.current = true;
       }
     } catch {
+      setListState((current) => (current === "ready" ? "ready" : "error"));
       setError("API unreachable. Verify that the FastAPI backend is running on http://localhost:8000.");
     }
   }
@@ -134,7 +137,11 @@ export default function HomePage() {
             </p>
           </div>
           <span className="font-mono text-xs tabular-nums text-muted">
-            {caseCount} {caseCount === 1 ? "case active" : "cases active"}
+            {listState === "ready"
+              ? `${caseCount} ${caseCount === 1 ? "case active" : "cases active"}`
+              : listState === "error"
+                ? "Cases unavailable"
+                : "Loading cases…"}
           </span>
         </div>
       </header>
@@ -197,7 +204,19 @@ export default function HomePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline">
-              {items.length === 0 ? (
+              {listState === "loading" ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-14 text-center text-muted">
+                    Loading dossiers…
+                  </td>
+                </tr>
+              ) : listState === "error" && items.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-5 py-14 text-center text-muted">
+                    The dossier list did not load.
+                  </td>
+                </tr>
+              ) : items.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-5 py-14 text-center text-muted">
                     No active investigative dossiers. Enter a title above to begin.
