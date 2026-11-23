@@ -1,3 +1,29 @@
+## 2026-11-23
+
+### Phase
+Home motion only. In-view row order and a one-time case count. Not a data change.
+
+### Completed
+- Investigation rows fade in, in order, when the list enters view.
+- The case count goes from 0 to the loaded length once. The heading stays "Investigations".
+- `prefers-reduced-motion: reduce` shows the rows and the final count immediately.
+- Live tokens kept: cream `#f7f7f4`, ink `#26251e`, selection `#f54e00`.
+
+### Tests
+- `apps/web`: `./node_modules/.bin/tsc --noEmit --pretty false --incremental false` — exit 0, no diagnostics.
+- `apps/web`: `./node_modules/.bin/next build` — exit 0. Compiled successfully. 4 static pages. `/` 3.12 kB.
+- No test script in `apps/web`. Tests not run. Screen not viewed. Not verified.
+
+### Ruling
+- Motion Primitives LICENSE is MIT (`ibelick/motion-primitives`). Magic UI LICENSE is MIT.
+- Neither installed. `npx shadcn init` would overwrite styles. No shadcn, Magic UI, or Motion Primitives packages.
+- No `Co-Authored-By` trailer. The session instruction says no attribution.
+- Not pushed.
+- Commit: `b9cca4b170871b8b3ad1746f0ad1ff0499ad3a2a`.
+
+### Next task
+Owner: confirm the North Star, choose the real test case, choose the model. Legacy branches still need a decision.
+
 ## 2026-11-18
 
 ### Phase
