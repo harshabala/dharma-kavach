@@ -1,8 +1,14 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { createInvestigation, listInvestigations, type Investigation } from "@/lib/api";
+
+const ROW_STAGGER_MS = 36;
+
+function prefersReducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
 
 export default function HomePage() {
   const [items, setItems] = useState<Investigation[]>([]);
@@ -10,11 +16,21 @@ export default function HomePage() {
   const [name, setName] = useState("");
   const [target, setTarget] = useState("");
   const [busy, setBusy] = useState(false);
+  const [caseCount, setCaseCount] = useState(0);
+  const [listInView, setListInView] = useState(false);
+  const counted = useRef(false);
+  const listRef = useRef<HTMLDivElement>(null);
+  const revealRows = listInView && items.length > 0;
 
   async function refresh() {
     try {
-      setItems(await listInvestigations());
+      const next = await listInvestigations();
+      setItems(next);
       setError(null);
+      if (prefersReducedMotion() || counted.current) {
+        setCaseCount(next.length);
+        if (next.length > 0) counted.current = true;
+      }
     } catch {
       setError("API unreachable. Verify that the FastAPI backend is running on http://localhost:8000.");
     }
@@ -23,6 +39,68 @@ export default function HomePage() {
   useEffect(() => {
     void refresh();
   }, []);
+
+  useEffect(() => {
+    const node = listRef.current;
+    if (!node) return;
+    if (prefersReducedMotion()) {
+      setListInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          setListInView(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const showFinal = () => {
+      counted.current = items.length > 0 || counted.current;
+      setCaseCount(items.length);
+      setListInView(true);
+    };
+    if (media.matches) {
+      showFinal();
+      return;
+    }
+    const onChange = () => {
+      if (media.matches) showFinal();
+    };
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, [items.length]);
+
+  useEffect(() => {
+    if (prefersReducedMotion() || counted.current || items.length === 0) {
+      if (prefersReducedMotion() || counted.current) setCaseCount(items.length);
+      if (items.length > 0) counted.current = true;
+      return;
+    }
+    const target = items.length;
+    const start = performance.now();
+    let frame = 0;
+    setCaseCount(0);
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / 480);
+      const eased = 1 - (1 - progress) * (1 - progress);
+      setCaseCount(Math.round(eased * target));
+      if (progress < 1) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      counted.current = true;
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [items.length]);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -55,8 +133,8 @@ export default function HomePage() {
               Deterministic anti-corruption ledger workspace. Every assertion must be grounded in an immutable evidence span.
             </p>
           </div>
-          <span className="font-mono text-xs text-muted">
-            {items.length} {items.length === 1 ? "case active" : "cases active"}
+          <span className="font-mono text-xs tabular-nums text-muted">
+            {caseCount} {caseCount === 1 ? "case active" : "cases active"}
           </span>
         </div>
       </header>
@@ -102,7 +180,10 @@ export default function HomePage() {
       )}
 
       {/* Active Investigations Table */}
-      <div className="overflow-hidden rounded-lg border border-hairline bg-surface-card">
+      <div
+        ref={listRef}
+        className={`case-list overflow-hidden rounded-lg border border-hairline bg-surface-card${revealRows ? " is-shown" : ""}`}
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-hairline bg-canvas-soft font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
@@ -123,8 +204,12 @@ export default function HomePage() {
                   </td>
                 </tr>
               ) : (
-                items.map((item) => (
-                  <tr key={item.id} className="transition-colors hover:bg-canvas-soft/80">
+                items.map((item, index) => (
+                  <tr
+                    key={item.id}
+                    className={`case-row transition-colors hover:bg-canvas-soft/80${revealRows ? " is-entering" : ""}`}
+                    style={revealRows ? { animationDelay: `${index * ROW_STAGGER_MS}ms` } : undefined}
+                  >
                     <td className="px-5 py-4">
                       <Link
                         href={`/investigations/${item.id}`}
