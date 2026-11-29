@@ -1,3 +1,30 @@
+## 2026-11-29
+
+### Phase
+Workstream 3, entity resolution only. Not a model. Not the real-case score. Not a retheme.
+
+### Completed
+- A known alias resolves to the existing entity, so a later mention is the same node.
+- Exact identifier matches collapse to one node. Similar names stay candidates and are not auto-merged.
+- Every merge stores method, reason, reviewer, and a snapshot. Unmerge restores the source entity, its identifier, and the claim pointer.
+- The resolution tab shows the recorded reason and an undo. It no longer says the merge cannot be undone.
+
+### Tests
+- `uv run --extra dev pytest -q`: exit 0. 87 passed, 1 xfailed (`test_bsmile_meets_targets`). No failures.
+- `uv run --extra dev ruff check app tests alembic`: clean.
+- `apps/web`: `./node_modules/.bin/tsc --noEmit --pretty false --incremental false`: exit 0, no diagnostics.
+
+### Ruling
+- Did not invent claims to reach 10 claims or 2 contradictions. The fixture still supports 7.
+- Did not score entity resolution against the B-SMILE answer key. Score stays 4. Not 10/10.
+- No `npx shadcn init`. No retheme. No new packages.
+- No `Co-Authored-By` trailer. The session instruction says no attribution.
+- Not pushed. Left `58e85c6` and `039a3f4` in place.
+- Commit: `5949efe0cfae40739639fcf76aa0605140c3b652`.
+
+### Next task
+Owner: confirm the North Star, choose the model, decide the legacy branches. Workstream 4's done-when needs the answer key.
+
 ## 2026-11-23
 
 ### Phase

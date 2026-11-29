@@ -75,6 +75,9 @@ Gaps:
 ### 3. Entity resolution and graph (SPEC phases 6 and 7)
 - **Done when:** the same person or company across documents is one node, with every merge
   explained and reversible.
+- 2026-11-29: a known alias is one node. An exact identifier match is one node, the method
+  and reason are stored, and unmerge restores the source. Similar names are not auto-merged.
+  Not scored against the real case. Not a scoring point. Score stays 4.
 
 ### 4. Contradiction engine (SPEC phase 9; scenario 2)
 - **Done when:** every contradiction in the answer key is found, with both passages shown.

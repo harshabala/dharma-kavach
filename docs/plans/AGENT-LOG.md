@@ -1,5 +1,23 @@
 # Agent log
 
+## 2026-11-29
+
+Branch `agent/north-star`. Not pushed.
+
+Commit: `5949efe0cfae40739639fcf76aa0605140c3b652`.
+
+Workstream 3, the part that does not need the owner, a real test case, or a
+model. A known alias resolves to the existing node. Exact identifier matches
+collapse to one node. Similar names stay candidates. Each merge stores the
+method and reason, and unmerge restores the source entity and the links that
+moved. The resolution tab shows that reason and an undo.
+
+Not scored against the B-SMILE key. Score stays 4. Not 10/10. No invented
+claims. No `npx shadcn init`. No retheme.
+
+Checks: `uv run --extra dev pytest -q` — exit 0, 87 passed, 1 xfailed.
+`ruff check app tests alembic` clean. `apps/web` `tsc --noEmit --pretty false --incremental false` — exit 0, no diagnostics.
+
 ## 2026-11-23, coordinator (Claude), B-SMILE case
 
 Branch `agent/north-star`. Workstream 1: a real test case. **Scoring point: real test case with answer key (1). Score 3 -> 4.**

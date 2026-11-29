@@ -35,7 +35,7 @@ Date: 2026-09-15
 | 3 | Evidence ingestion (URL/file, hash, raw store, extract) | done for file/HTML/text + SSRF URL gate; PDF via pypdf |
 | 4 | Extraction (entities, claims, evidence spans) | done (rules + golden fixture; LLM JSON later) |
 | 5 | Hybrid search | done (2026-09-16) |
-| 6 | Entity resolution | queued |
+| 6 | Entity resolution | done (2026-11-29): aliases resolve; identifier merges are explained and reversible; similar names are not auto-merged |
 | 7 | Graph + UI | queued |
 | 8 | Research engine | queued |
 | 9 | Contradiction engine | queued |
