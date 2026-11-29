@@ -8,8 +8,10 @@ import {
   extractInvestigation,
   getContradictions,
   getFinancialReconciliation,
+  applyIdentifierMerges,
   getGraph,
   getInvestigation,
+  getMergeDecisions,
   getReport,
   getResolutionCandidates,
   getTimeline,
@@ -19,6 +21,7 @@ import {
   listEntities,
   listEvidence,
   mergeEntities,
+  unmergeEntities,
   searchInvestigation,
   type Claim,
   type ContradictionItem,
@@ -29,6 +32,7 @@ import {
   type GraphData,
   type Investigation,
   type InvestigationReport,
+  type MergeDecision,
   type ResolutionCandidate,
   type SearchResultItem,
   type TimelineEvent,
@@ -44,6 +48,9 @@ type PendingMerge = {
   targetId: string;
   sourceName: string;
   targetName: string;
+  method?: string;
+  reason?: string;
+  score?: number;
 };
 
 function formatConfidence(value: number | null | undefined): string {
@@ -90,6 +97,7 @@ export default function InvestigationPage() {
   const [financialLoading, setFinancialLoading] = useState(false);
 
   const [resolutionCandidates, setResolutionCandidates] = useState<ResolutionCandidate[]>([]);
+  const [mergeDecisions, setMergeDecisions] = useState<MergeDecision[]>([]);
   const [resolutionStatus, setResolutionStatus] = useState<CheckStatus>("idle");
   const [pendingMerge, setPendingMerge] = useState<PendingMerge | null>(null);
   const [merging, setMerging] = useState(false);
@@ -186,8 +194,12 @@ export default function InvestigationPage() {
     if (!params.id) return;
     setResolutionStatus("loading");
     try {
-      const candidates = await getResolutionCandidates(params.id);
+      const [candidates, decisions] = await Promise.all([
+        getResolutionCandidates(params.id),
+        getMergeDecisions(params.id),
+      ]);
       setResolutionCandidates(candidates);
+      setMergeDecisions(decisions);
       setResolutionStatus("ready");
     } catch {
       setResolutionStatus("error");
@@ -287,14 +299,55 @@ export default function InvestigationPage() {
     if (!params.id || merging) return;
     setMerging(true);
     try {
-      await mergeEntities(params.id, sourceId, targetId);
+      const pending = pendingMerge;
+      await mergeEntities(params.id, sourceId, targetId, {
+        method: pending?.method,
+        reason: pending?.reason,
+        score: pending?.score,
+      });
       setPendingMerge(null);
       await loadBase();
       await loadResolution();
-      setSuccessMsg("Entities merged. The source entity was deleted.");
+      setSuccessMsg("Entities merged into one node. The reason is recorded and can be undone.");
       setTimeout(() => setSuccessMsg(null), 3000);
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "Could not merge entities. Check target entity and try again.");
+    } finally {
+      setMerging(false);
+    }
+  }
+
+  async function onUnmerge(matchId: string) {
+    if (!params.id || merging) return;
+    setMerging(true);
+    try {
+      await unmergeEntities(params.id, matchId);
+      await loadBase();
+      await loadResolution();
+      setSuccessMsg("Merge undone. The source entity is a separate node again.");
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Could not undo the merge.");
+    } finally {
+      setMerging(false);
+    }
+  }
+
+  async function onApplyIdentifiers() {
+    if (!params.id || merging) return;
+    setMerging(true);
+    try {
+      const applied = await applyIdentifierMerges(params.id);
+      await loadBase();
+      await loadResolution();
+      setSuccessMsg(
+        applied.length === 0
+          ? "No shared identifiers to merge. Similar names were left as candidates."
+          : `Merged ${applied.length} shared-identifier pair${applied.length === 1 ? "" : "s"}. Similar names were not merged.`,
+      );
+      setTimeout(() => setSuccessMsg(null), 3000);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Could not merge shared identifiers.");
     } finally {
       setMerging(false);
     }
@@ -929,9 +982,19 @@ export default function InvestigationPage() {
         {/* TAB 6: ENTITY RESOLUTION */}
         {activeTab === "resolution" && (
           <div className="rounded-lg border border-hairline bg-surface-card p-6 space-y-6">
-            <div className="border-b border-hairline pb-4">
-              <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Duplicate & Alias Resolution</h2>
-              <p className="text-xs text-muted">Deterministic identifier matching and normalized fuzzy name similarity</p>
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-4">
+              <div>
+                <h2 className="text-base font-semibold tracking-[-0.01em] text-ink">Duplicate & Alias Resolution</h2>
+                <p className="text-xs text-muted">Exact identifiers can become one node. Similar names stay candidates until you merge them. Every merge records a reason and can be undone.</p>
+              </div>
+              <button
+                type="button"
+                onClick={onApplyIdentifiers}
+                disabled={merging || resolutionStatus !== "ready"}
+                className="rounded-md border border-hairline-strong bg-surface-card px-3.5 py-1.5 text-xs font-medium text-ink hover:bg-canvas-soft transition-colors disabled:opacity-50"
+              >
+                Merge shared identifiers
+              </button>
             </div>
 
             {resolutionStatus === "loading" ? (
@@ -971,7 +1034,7 @@ export default function InvestigationPage() {
                     {pendingMerge?.sourceId === cand.entity_b_id && pendingMerge.targetId === cand.entity_a_id ? (
                       <div className="flex max-w-md flex-col items-stretch gap-2">
                         <p className="text-body">
-                          Merge {pendingMerge.sourceName} into {pendingMerge.targetName}? {pendingMerge.sourceName} will be deleted. Its claims and relationships move to {pendingMerge.targetName}. This cannot be undone.
+                          Merge {pendingMerge.sourceName} into {pendingMerge.targetName}? Claims and relationships move to {pendingMerge.targetName}. Reason: {pendingMerge.reason || pendingMerge.method || "investigator review"}. This can be undone.
                         </p>
                         <div className="flex flex-wrap gap-2">
                           <button
@@ -980,7 +1043,7 @@ export default function InvestigationPage() {
                             disabled={merging}
                             className="rounded-md bg-primary hover:bg-primary-active px-3.5 py-1.5 font-medium text-white transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                           >
-                            {merging ? "Merging…" : `Merge and delete ${cand.entity_b_name}`}
+                            {merging ? "Merging…" : `Merge into ${cand.entity_a_name}`}
                           </button>
                           <button
                             type="button"
@@ -1001,11 +1064,44 @@ export default function InvestigationPage() {
                             targetId: cand.entity_a_id,
                             sourceName: cand.entity_b_name,
                             targetName: cand.entity_a_name,
+                            method: cand.method,
+                            reason: cand.reason,
+                            score: cand.score,
                           })
                         }
                         className="rounded-md bg-primary hover:bg-primary-active px-3.5 py-1.5 font-medium text-white transition-colors"
                       >
                         Merge into {cand.entity_a_name}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {resolutionStatus === "ready" && mergeDecisions.length > 0 && (
+              <div className="space-y-3 border-t border-hairline pt-4">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">Recorded merges</h3>
+                {mergeDecisions.map((decision) => (
+                  <div key={decision.id} className="rounded-lg border border-hairline bg-canvas-soft p-4 text-xs flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <div className="font-medium text-ink">
+                        {decision.entity_a_name} into {decision.entity_b_name}
+                      </div>
+                      <div className="text-body">
+                        <span className="font-mono text-primary">{decision.method}</span>
+                        <span> · {decision.reason}</span>
+                        <span> · {decision.decision === "reversed" ? "Undone" : "One node"}</span>
+                      </div>
+                    </div>
+                    {decision.decision === "merged" && (
+                      <button
+                        type="button"
+                        onClick={() => onUnmerge(decision.id)}
+                        disabled={merging}
+                        className="rounded-md border border-hairline-strong bg-surface-card px-3.5 py-1.5 font-medium text-ink hover:bg-canvas-soft transition-colors disabled:opacity-50"
+                      >
+                        Undo merge
                       </button>
                     )}
                   </div>

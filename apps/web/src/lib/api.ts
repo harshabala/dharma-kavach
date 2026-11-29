@@ -277,6 +277,20 @@ export type ResolutionCandidate = {
   reason: string;
 };
 
+export type MergeDecision = {
+  id: string;
+  entity_a_id: string;
+  entity_b_id: string;
+  entity_a_name: string;
+  entity_b_name: string;
+  score: number | null;
+  method: string;
+  reason: string;
+  decision: string;
+  reviewer: string | null;
+  reversed_at: string | null;
+};
+
 export type InvestigationReport = {
   investigation_id: string;
   investigation_title: string;
@@ -319,10 +333,32 @@ export function getResolutionCandidates(id: string): Promise<ResolutionCandidate
   return json<ResolutionCandidate[]>(`/api/investigations/${id}/resolution/candidates`);
 }
 
-export function mergeEntities(id: string, source_id: string, target_id: string): Promise<Entity> {
+export function mergeEntities(
+  id: string,
+  source_id: string,
+  target_id: string,
+  explanation?: { method?: string; reason?: string; score?: number },
+): Promise<Entity> {
   return postJson<Entity>(`/api/investigations/${id}/resolution/merge`, {
     source_entity_id: source_id,
     target_entity_id: target_id,
+    method: explanation?.method,
+    reason: explanation?.reason,
+    score: explanation?.score,
+  });
+}
+
+export function getMergeDecisions(id: string): Promise<MergeDecision[]> {
+  return json<MergeDecision[]>(`/api/investigations/${id}/resolution/matches`);
+}
+
+export function unmergeEntities(id: string, match_id: string): Promise<Entity> {
+  return postJson<Entity>(`/api/investigations/${id}/resolution/unmerge`, { match_id });
+}
+
+export function applyIdentifierMerges(id: string): Promise<MergeDecision[]> {
+  return json<MergeDecision[]>(`/api/investigations/${id}/resolution/apply-identifiers`, {
+    method: "POST",
   });
 }
 

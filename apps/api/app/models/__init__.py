@@ -1,6 +1,7 @@
 from app.models.claim import Claim
 from app.models.document import Document, DocumentChunk
 from app.models.entity import Entity, EntityIdentifier
+from app.models.entity_match import EntityMatch
 from app.models.event import Event
 from app.models.evidence import Evidence
 from app.models.investigation import Hypothesis, Investigation
@@ -14,6 +15,7 @@ __all__ = [
     "DocumentChunk",
     "Entity",
     "EntityIdentifier",
+    "EntityMatch",
     "Event",
     "Evidence",
     "Hypothesis",

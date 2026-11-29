@@ -28,6 +28,7 @@ from app.schemas.domain import (
     EntityCreate,
     EntityMergeRequest,
     EntityRead,
+    EntityUnmergeRequest,
     EventCreate,
     EventRead,
     EvidenceCreate,
@@ -52,7 +53,13 @@ from app.services.graph import (
 from app.services.graph_extract import extract_investigation
 from app.services.ingest import ingest_bytes
 from app.services.report import generate_investigation_report, validate_report_grounding
-from app.services.resolution import find_resolution_candidates, merge_entities
+from app.services.resolution import (
+    apply_exact_identifier_merges,
+    find_resolution_candidates,
+    list_merge_decisions,
+    merge_entities,
+    unmerge_entities,
+)
 from app.services.search import search_investigation
 from app.services.ssrf import create_pinned_client, url_is_public_http
 
@@ -513,9 +520,54 @@ def post_merge_entities(
             investigation_id=investigation.id,
             source_entity_id=payload.source_entity_id,
             target_entity_id=payload.target_entity_id,
+            method=payload.method,
+            reason=payload.reason,
+            reviewer="investigator",
+            score=payload.score,
         )
         db.commit()
         return merged
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/resolution/matches")
+def get_resolution_matches(
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    return list_merge_decisions(db, investigation.id)
+
+
+@router.post("/resolution/unmerge", response_model=EntityRead)
+def post_unmerge_entities(
+    payload: EntityUnmergeRequest,
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    try:
+        restored = unmerge_entities(
+            db,
+            investigation_id=investigation.id,
+            match_id=payload.match_id,
+        )
+        db.commit()
+        return restored
+    except ValueError as e:
+        db.rollback()
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/resolution/apply-identifiers")
+def post_apply_identifier_merges(
+    investigation: Investigation = Depends(require_investigation),
+    db: Session = Depends(get_db),
+):
+    try:
+        applied = apply_exact_identifier_merges(db, investigation.id)
+        db.commit()
+        return applied
     except ValueError as e:
         db.rollback()
         raise HTTPException(status_code=400, detail=str(e))

@@ -272,6 +272,18 @@ def _upsert_entity(db: Session, investigation_id: UUID, name: str) -> Entity:
     )
     if existing:
         return existing
+    wanted = name.strip().casefold()
+    if wanted:
+        known = db.scalars(
+            select(Entity).where(
+                Entity.investigation_id == investigation_id,
+                Entity.schema == schema,
+            )
+        ).all()
+        for row in known:
+            aliases = row.aliases or []
+            if any(str(alias).strip().casefold() == wanted for alias in aliases):
+                return row
     row = Entity(
         investigation_id=investigation_id,
         schema=schema,

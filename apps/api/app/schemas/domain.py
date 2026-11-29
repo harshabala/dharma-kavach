@@ -39,6 +39,13 @@ class EntityRead(BaseModel):
 class EntityMergeRequest(BaseModel):
     source_entity_id: UUID
     target_entity_id: UUID
+    method: str = "MANUAL"
+    reason: str | None = None
+    score: float | None = None
+
+
+class EntityUnmergeRequest(BaseModel):
+    match_id: UUID
 
 
 class SourceCreate(BaseModel):
