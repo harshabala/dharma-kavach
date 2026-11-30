@@ -1,0 +1,4 @@
+{"product": "dharma-kavach", "slug": "dharma-kavach",
+ "roles": {"bg": "tw.colors.canvas", "surface": "tw.colors.surface-card", "ink": "tw.colors.ink", "muted": "tw.colors.muted",
+           "accent": "tw.colors.primary", "border": "tw.colors.hairline", "danger": "tw.colors.semantic-error", "success": "tw.colors.semantic-success"},
+ "screens": [], "states": []}

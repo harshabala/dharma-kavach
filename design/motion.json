@@ -1,0 +1,20 @@
+{
+  "$description": "Motion tokens, every @keyframes (with steps and source) and reduced-motion handling.",
+  "keyframes": {
+    "case-row-in": [
+      {
+        "source": "apps/web/src/app/globals.css:26",
+        "steps": {
+          "from": "opacity: 0;",
+          "to": "opacity: 1;"
+        }
+      }
+    ]
+  },
+  "motion_tokens": {},
+  "reduced_motion_sources": [
+    "apps/web/src/app/globals.css:35",
+    "apps/web/src/app/page.tsx:10",
+    "apps/web/src/app/page.tsx:67"
+  ]
+}
