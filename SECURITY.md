@@ -21,8 +21,9 @@ reports are read and acknowledged.
   ingest resolves the host, rejects loopback, private, link-local, CGNAT and other
   non-global addresses, pins the connection to the checked address, does not follow
   redirects, only allows ports 80 and 443, and caps downloads and uploads at 50 MB.
-- **Model output is not trusted.** LLM output, when a provider is configured, is stored
-  as a `MODEL_OBSERVATION` and never becomes a claim without a verified source passage.
+- **Model output is not trusted.** No LLM provider is wired in yet; extraction is
+  rule-based. The design rule is that model output is stored as a `MODEL_OBSERVATION`
+  and never becomes a claim without a verified source passage.
 - **Secrets stay local.** Optional provider keys are read from `.env`, which is
   git-ignored. The app starts without any keys.
 
