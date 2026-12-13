@@ -1,7 +1,9 @@
 # Secrets and local env
 .env
-.env.local
+.env.*
 !.env.example
+*.pem
+*.key
 
 # Data
 data/objects/**
@@ -41,3 +43,14 @@ coverage/
 docker-data/
 *.db
 apps/api/data/
+
+# Logs
+*.log
+
+# Local agent / tool folders
+.claude/
+.worktrees/
+.worktrees*/
+.aistudio/
+.superpowers/
+.brand-preview/
